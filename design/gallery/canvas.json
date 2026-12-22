@@ -1,0 +1,233 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-22T09:00:00Z"
+ },
+ "title": "tldr.ai gallery redesign",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Library, empty (start here)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Library.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Library, filled",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Reader.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Focus Reader",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Revise.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Revise",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Today.dc.html": {
+   "x": 1520,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Streak and goals",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "AddLink.dc.html": {
+   "x": 3040,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Add a link",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Archive.dc.html": {
+   "x": 0,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Archive",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "LibraryLight.dc.html": {
+   "x": 1520,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Library, light mode",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "ReaderLight.dc.html": {
+   "x": 3040,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Focus Reader, light mode",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Phone.dc.html": {
+   "x": 0,
+   "y": 3060,
+   "w": 390,
+   "h": 844,
+   "title": "Library on a phone",
+   "is_interactive": true
+  },
+  "DailyDrop.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Daily Drop",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "Onboarding.dc.html": {
+   "x": 4560,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "Goal-first onboarding",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DailyDropLight.dc.html": {
+   "x": 4560,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "Daily Drop, light mode",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "DailyDropPhone.dc.html": {
+   "x": 470,
+   "y": 3060,
+   "w": 390,
+   "h": 844,
+   "title": "Daily Drop on a phone",
+   "is_interactive": true
+  },
+  "OnboardingPhone.dc.html": {
+   "x": 940,
+   "y": 3060,
+   "w": 390,
+   "h": 844,
+   "title": "Onboarding on a phone",
+   "is_interactive": true
+  },
+  "JdCheck.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "JD Check, paste",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "JdWall.dc.html": {
+   "x": 6080,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "JD Check, result",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "JdGap.dc.html": {
+   "x": 6080,
+   "y": 2040,
+   "w": 1440,
+   "h": 900,
+   "title": "JD Check, a gap",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "JdReport.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "JD Check, full report",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "JdLight.dc.html": {
+   "x": 7600,
+   "y": 1020,
+   "w": 1440,
+   "h": 900,
+   "title": "JD Check, light mode",
+   "is_interactive": true,
+   "expand": "fill"
+  },
+  "JdCheckPhone.dc.html": {
+   "x": 1410,
+   "y": 3060,
+   "w": 390,
+   "h": 844,
+   "title": "JD Check paste on a phone",
+   "is_interactive": true
+  },
+  "JdGapPhone.dc.html": {
+   "x": 1880,
+   "y": 3060,
+   "w": 390,
+   "h": 844,
+   "title": "JD Check gap on a phone",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Library.dc.html",
+  "Reader.dc.html",
+  "Revise.dc.html",
+  "Today.dc.html",
+  "AddLink.dc.html",
+  "Archive.dc.html",
+  "LibraryLight.dc.html",
+  "ReaderLight.dc.html",
+  "Phone.dc.html",
+  "DailyDrop.dc.html",
+  "Onboarding.dc.html",
+  "DailyDropLight.dc.html",
+  "DailyDropPhone.dc.html",
+  "OnboardingPhone.dc.html",
+  "JdCheck.dc.html",
+  "JdWall.dc.html",
+  "JdGap.dc.html",
+  "JdReport.dc.html",
+  "JdLight.dc.html",
+  "JdCheckPhone.dc.html",
+  "JdGapPhone.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

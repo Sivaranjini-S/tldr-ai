@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tldr.ai gallery</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+.tl *{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.tl{--ink:#f5f3ef;--mute:#b4b6be;--panel:#15171d;--line:rgba(255,255,255,.13);--fill:rgba(255,255,255,.08);--btn:#f5f3ef;--btnink:#111317;--acc:#f4b860;--accink:#1a1206;--scrim:rgba(8,9,13,.62)}
+.tl[data-theme=light]{--ink:#17181c;--mute:#474b54;--panel:#fbfbfa;--line:rgba(0,0,0,.14);--fill:rgba(0,0,0,.055);--btn:#17181c;--btnink:#fff;--acc:#9c4f00;--accink:#fff;--scrim:rgba(214,214,213,.7)}
+.tl a{color:var(--ink)}.tl a:hover{color:var(--acc)}
+.tl button,.tl input,.tl textarea{font:inherit;color:inherit}
+.tl button{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,opacity .25s,scale .25s,color .25s}
+.tl button:not([data-piece]):active{scale:.97}.tl button:disabled{opacity:.35;cursor:default}
+.tl :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.tl input::placeholder,.tl textarea::placeholder{color:var(--mute);opacity:1}
+.tl .pap::placeholder{color:#5f6066}.tl .q:hover{background:var(--fill)}.tl .p:hover{opacity:.86}
+.tl .fl{transition:transform .7s cubic-bezier(.2,.75,.2,1);transform-style:preserve-3d}
+.tl .fl>span{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+@keyframes tlin{from{opacity:0;transform:translateX(48px)}}@keyframes tlup{from{opacity:0;transform:translateY(14px)}}@keyframes tlsp{to{transform:rotate(360deg)}}
+.tl .in{animation:tlin .55s cubic-bezier(.2,.8,.2,1)}.tl .up{animation:tlup .45s cubic-bezier(.2,.8,.2,1)}.tl .sp{animation:tlsp .9s linear infinite}
+@media (max-width:900px){.tl .wide,.tl .lens{display:none!important}.tl .act{padding:0 19px!important}.tl .cyc{padding:0 15px!important}.tl .bar{grid-template-columns:auto 1fr!important}.tl .nav{grid-column:1/-1;grid-row:2;justify-self:center}.tl .foot{grid-template-columns:1fr 1fr!important}.tl .mid{grid-column:1/-1;grid-row:1}.tl .nav button{padding:0 13px!important}.tl h1{font-size:27px!important}}
+@media (max-width:1360px){.tl .lens{display:none!important}}@media (max-width:1080px){.tl .sw{display:none!important}}
+@media (prefers-reduced-motion:reduce){.tl *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div class="tl" data-theme="{{theme}}" ref="{{rootRef}}" onKeyDown="{{onKey}}" style="position: relative; height: 100vh; min-height: 620px; overflow: hidden; font-family: Geist, system-ui, sans-serif; color: var(--ink); background: {{room}}; -webkit-font-smoothing: antialiased">
+
+<div data-stage onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" onWheel="{{wheel}}" style="position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; cursor: {{cursor}}">
+<canvas data-room aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<div data-eye style="position: absolute; left: 50%; top: 44%; width: 0; height: 0; transform-style: preserve-3d">
+<sc-for list="{{pieces}}" as="p" hint-placeholder-count="5">
+<button data-piece onClick="{{p.open}}" aria-label="{{p.aria}}" style="position: absolute; padding: 0; border: 0; background: none; text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: .9em">
+<sc-if value="{{p.art}}" hint-placeholder-val="{{ false }}"><img data-art src="{{p.art}}" alt="" draggable="false" style="display: block; width: 100%; object-fit: cover; box-shadow: 0 .5em 1.6em rgba(0,0,0,.42)"></sc-if>
+<sc-if value="{{p.blank}}" hint-placeholder-val="{{ true }}"><span data-art style="display: flex; box-sizing: border-box; width: 100%; flex-direction: column; justify-content: space-between; padding: 1.3em; background: {{p.canvas}}; color: #1b1c20; box-shadow: 0 .5em 1.6em rgba(0,0,0,.35)"><span style="font-size: {{p.bsize}}; line-height: 1.02; font-weight: 600; letter-spacing: -.035em">{{p.blank}}</span><sc-if value="{{p.plus}}" hint-placeholder-val="{{ true }}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="width: 2em; height: 2em"><path d="M12 4v16M4 12h16"></path></svg></sc-if><sc-if value="{{p.foot}}" hint-placeholder-val="{{ false }}"><span style="font-size: 1.1em; font-weight: 600">{{p.foot}}</span></sc-if></span></sc-if>
+<sc-if value="{{p.art}}" hint-placeholder-val="{{ false }}"><span style="display: block; box-sizing: border-box; max-width: 100%; padding: .55em .75em .6em; background: {{p.tag}}; color: #1b1c20; box-shadow: 0 .1em .4em rgba(0,0,0,.3)"><span style="display: block; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance">{{p.title}}</span><span style="display: block; margin-top: .2em; line-height: 1.2; color: {{p.subInk}}">{{p.sub}}</span></span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none; background: linear-gradient(transparent, var(--scrim) 62%)"></div>
+
+<sc-if value="{{isRevise}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 44%; display: flex; justify-content: center; perspective: 1800px; pointer-events: none">
+<sc-if value="{{card}}" hint-placeholder-val="{{ true }}">
+<button data-flip onClick="{{flip}}" aria-label="{{card.aria}}" style="pointer-events: auto; width: min(600px, 86vw); height: 40vh; min-height: 270px; translate: 0 -50%; padding: 0; border: 0; background: none">
+<span class="fl" style="position: relative; display: block; width: 100%; height: 100%; transform: {{card.turn}}">
+<span style="position: absolute; inset: 0; box-sizing: border-box; padding: clamp(24px, 4vh, 40px); display: flex; flex-direction: column; justify-content: space-between; text-align: left; background: #f3f1ec; color: #17181c; box-shadow: 0 24px 60px rgba(0,0,0,.4)"><span style="font-size: 14px; color: #55565c">{{card.topic}}</span><span style="font-size: clamp(23px, 3.7vh, 34px); line-height: 1.14; font-weight: 600; letter-spacing: -.03em; text-wrap: balance">{{card.question}}</span><span style="font-size: 14px; color: #55565c">Tap to flip</span></span>
+<span style="position: absolute; inset: 0; box-sizing: border-box; padding: clamp(24px, 4vh, 40px); display: flex; flex-direction: column; justify-content: space-between; text-align: left; transform: rotateY(180deg); background: {{card.back}}; color: #fff; box-shadow: 0 24px 60px rgba(0,0,0,.4)"><span style="font-size: 14px">Answer</span><span style="font-size: clamp(19px, 3vh, 27px); line-height: 1.28; font-weight: 500; letter-spacing: -.02em; text-wrap: pretty">{{card.answer}}</span><span style="font-size: 14px">Tap to flip back</span></span>
+</span>
+</button>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{jdIn}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 44%; display: flex; justify-content: center; pointer-events: none">
+<div class="up" style="pointer-events: auto; width: min(600px, 86vw); height: 40vh; min-height: 270px; translate: 0 -50%; box-sizing: border-box; padding: clamp(20px, 3.4vh, 34px); display: flex; flex-direction: column; background: #f3f1ec; color: #17181c; box-shadow: 0 24px 60px rgba(0,0,0,.4)">
+<label for="tl-jd" style="font-size: 17px; font-weight: 600; letter-spacing: -.015em">Job description</label>
+<textarea class="pap" id="tl-jd" data-jd value="{{jdText}}" onChange="{{setJd}}" placeholder="Paste the job description or key responsibilities here" style="flex: 1; min-height: 0; margin: 12px 0 10px; padding: 0; border: 0; outline-offset: 8px; background: none; color: #17181c; font-size: 18px; line-height: 1.5; resize: none"></textarea>
+<p role="status" style="margin: 0; font-size: 15px; line-height: 1.35; color: {{jdNoteInk}}">{{jdNote}}</p>
+</div>
+</div>
+</sc-if>
+
+<header class="bar" style="position: absolute; left: 0; right: 0; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px 16px; padding: 18px clamp(16px, 2.4vw, 34px)">
+<button onClick="{{goLibrary}}" style="justify-self: start; height: 44px; padding: 0; border: 0; background: none; font-size: 20px; font-weight: 600; letter-spacing: -.035em">tldr.ai</button>
+<nav class="nav" aria-label="Sections" style="display: flex; gap: 2px; padding: 4px; border-radius: 26px; background: var(--panel)">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button onClick="{{t.go}}" aria-current="{{t.current}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 500; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button></sc-for>
+</nav>
+<div style="justify-self: end; display: flex; align-items: center; gap: 8px">
+<button class="p lens" onClick="{{openLens}}" aria-label="{{lensAria}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font-size: 15px; font-weight: 500; background: var(--panel)">{{lensShort}}</button>
+<button class="p" onClick="{{toggleToday}}" aria-expanded="{{todayOpen}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; background: var(--panel)"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 50%; background: {{lamp}}"></span><span>{{streakN}}</span><span class="wide sw">{{streakWord}}</span></button>
+<button class="p" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" style="width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; display: grid; place-items: center; background: var(--panel)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.500 8.500 0 0 1 0 17z" fill="currentColor"></path></svg></button>
+<button class="p" onClick="{{openAdd}}" aria-label="Add link" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; background: var(--btn); color: var(--btnink)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v16M4 12h16"></path></svg><span class="wide">Add link</span></button>
+</div>
+</header>
+
+<sc-if value="{{showFoot}}" hint-placeholder-val="{{ true }}">
+<div class="foot" style="position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: end; gap: 12px 20px; padding: 0 clamp(16px, 2.4vw, 34px) 26px; pointer-events: none">
+<div style="position: relative; pointer-events: auto; justify-self: start">
+<sc-if value="{{canFilter}}" hint-placeholder-val="{{ false }}"><button class="p" onClick="{{toggleFilter}}" aria-expanded="{{filterOpen}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--panel); font-size: 15px; font-weight: 500">{{filterLabel}}</button></sc-if>
+<sc-if value="{{filterOpen}}" hint-placeholder-val="{{ false }}">
+<div class="up" style="position: absolute; left: 0; bottom: 54px; width: 300px; box-sizing: border-box; padding: 18px; border-radius: 24px; background: var(--panel); box-shadow: 0 20px 60px rgba(0,0,0,.35)">
+<sc-for list="{{filterGroups}}" as="g" hint-placeholder-count="2"><p style="margin: 0 0 8px; font-size: 14px; color: var(--mute)">{{g.label}}</p><div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px"><sc-for list="{{g.opts}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 44px; padding: 0 14px; border: 0; border-radius: 22px; font-size: 14px; text-align: left; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for></div></sc-for>
+</div>
+</sc-if>
+</div>
+<div class="mid" style="pointer-events: auto; text-align: center; display: flex; flex-direction: column; align-items: center; max-width: 720px; justify-self: center">
+<p style="margin: 0 0 6px; font-size: 15px; color: {{eyeInk}}">{{eyebrow}}<span class="wide">{{eyeFor}}</span></p>
+<h1 style="margin: 0; font-size: {{h1Size}}; line-height: 1.06; font-weight: 600; letter-spacing: -.04em; text-wrap: balance">{{heading}}</h1>
+<sc-if value="{{hook}}" hint-placeholder-val="{{ false }}"><p style="margin: 10px 0 0; max-width: 560px; font-size: 16px; line-height: 1.4; text-wrap: balance">{{hook}}</p></sc-if>
+<div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px; min-height: 48px">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="1"><button class="p act" onClick="{{a.go}}" disabled="{{a.off}}" style="height: 48px; padding: 0 24px; border: 0; border-radius: 24px; font-size: 16px; font-weight: 500; background: {{a.bg}}; color: {{a.fg}}">{{a.label}}</button></sc-for>
+<sc-if value="{{guideUrl}}" hint-placeholder-val="{{ false }}"><a class="p act" href="{{guideUrl}}" target="_blank" rel="noopener noreferrer" style="height: 48px; box-sizing: border-box; padding: 0 24px; border-radius: 24px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; background: var(--panel)">Find a guide</a></sc-if>
+<sc-if value="{{dropUrl}}" hint-placeholder-val="{{ false }}"><a class="p act" href="{{dropUrl}}" target="_blank" rel="noopener noreferrer" style="height: 48px; box-sizing: border-box; padding: 0 24px; border-radius: 24px; display: inline-flex; align-items: center; font-size: 16px; font-weight: 500; text-decoration: none; white-space: nowrap; background: var(--panel)">Open source</a><button class="p cyc" onClick="{{nextDrop}}" disabled="{{dropBusy}}" aria-label="Next drop" style="height: 48px; padding: 0 22px; border: 0; border-radius: 24px; display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 500; white-space: nowrap; background: var(--panel)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500V8h-4.500"></path></svg><span class="wide">Next drop</span></button></sc-if>
+</div>
+</div>
+<div style="pointer-events: auto; justify-self: end; display: flex; align-items: center; gap: 6px">
+<sc-if value="{{counter}}" hint-placeholder-val="{{ false }}"><span style="margin-right: 8px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink)">{{counter}}</span></sc-if>
+<sc-if value="{{canWalk}}" hint-placeholder-val="{{ true }}">
+<button class="p" onClick="{{prev}}" disabled="{{atStart}}" aria-label="Walk left" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; display: grid; place-items: center; background: var(--panel)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.500 5l-7 7 7 7"></path></svg></button>
+<button class="p" onClick="{{next}}" disabled="{{atEnd}}" aria-label="Walk right" style="width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; display: grid; place-items: center; background: var(--panel)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.500 5l7 7-7 7"></path></svg></button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{todayOpen}}" hint-placeholder-val="{{ false }}">
+<section class="up" aria-label="Today" style="position: absolute; top: 74px; right: clamp(12px, 2.4vw, 34px); width: min(364px, calc(100% - 24px)); max-height: calc(100% - 92px); overflow-y: auto; box-sizing: border-box; padding: 26px; border-radius: 30px; background: var(--panel); box-shadow: 0 30px 90px rgba(0,0,0,.45)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.035em">{{streakTitle}}</h2>
+<button class="q" onClick="{{toggleToday}}" aria-label="Close" style="width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; border-radius: 22px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"></path></svg></button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin: 14px 0 4px">
+<span style="font-size: 15px; font-weight: 500">{{month}}</span>
+<span style="display: flex; margin-right: -10px"><button class="q" onClick="{{monthPrev}}" aria-label="Previous month" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14.500 5l-7 7 7 7"></path></svg></button><button class="q" onClick="{{monthNext}}" aria-label="Next month" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: none"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9.500 5l7 7-7 7"></path></svg></button></span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; justify-items: center; font-size: 14px; font-variant-numeric: tabular-nums">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="35"><span aria-label="{{d.aria}}" style="width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; box-sizing: border-box; background: {{d.bg}}; color: {{d.fg}}; box-shadow: {{d.ring}}; font-weight: {{d.w}}">{{d.n}}</span></sc-for>
+</div>
+<div style="height: 1px; background: var(--line); margin: 20px 0"></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.02em">Goals for today</h2><span style="font-size: 15px; color: var(--mute)">{{goalCount}}</span></div>
+<div style="margin: 10px 0 12px">
+<sc-for list="{{goals}}" as="g" hint-placeholder-count="0"><div style="display: flex; align-items: center"><button onClick="{{g.toggle}}" aria-pressed="{{g.done}}" style="flex: 1; min-width: 0; min-height: 44px; padding: 6px 0; border: 0; background: none; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; color: {{g.fg}}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="{{g.fill}}" stroke="{{g.stroke}}" stroke-width="1.7" style="flex: none"><circle cx="12" cy="12" r="10"></circle><path d="{{g.tick}}" stroke="var(--accink)" stroke-width="2.4" fill="none"></path></svg><span style="text-decoration: {{g.line}}">{{g.text}}</span></button><button class="q" onClick="{{g.del}}" aria-label="{{g.delLabel}}" style="width: 44px; height: 44px; margin-right: -12px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center; color: var(--mute)"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div></sc-for>
+<sc-if value="{{noGoals}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding: 6px 0; font-size: 15px; color: var(--mute)">No goals yet. Start small.</p></sc-if>
+</div>
+<form onSubmit="{{addGoal}}" style="display: flex; gap: 8px"><input aria-label="New goal" value="{{goalText}}" onChange="{{setGoal}}" placeholder="Add a tiny goal" style="flex: 1; min-width: 0; height: 46px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 23px; background: var(--fill); font-size: 16px"><button class="p" type="submit" style="height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: var(--btn); color: var(--btnink); font-size: 15px; font-weight: 500">Add</button></form>
+<button class="q" onClick="{{openLens}}" style="margin: 16px -12px -12px; width: calc(100% + 24px); min-height: 48px; padding: 0 12px; border: 0; border-radius: 18px; background: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; text-align: left"><span>{{lensLong}}</span><span style="color: var(--acc); font-weight: 500">Change</span></button>
+</section>
+</sc-if>
+
+<sc-if value="{{item}}" hint-placeholder-val="{{ false }}">
+<aside class="in" data-drawer tabindex="-1" role="dialog" aria-label="Focus reader" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); box-sizing: border-box; display: flex; flex-direction: column; background: var(--panel); box-shadow: -30px 0 90px rgba(0,0,0,.35); outline: none">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 8px clamp(22px, 4vw, 44px)"><span style="font-size: 15px; color: var(--mute)">{{item.meta}}</span><button class="q" onClick="{{closeItem}}" aria-label="Close reader" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>
+<div style="flex: 1; overflow-y: auto; padding: 8px clamp(22px, 4vw, 44px) 36px">
+<h2 style="margin: 0 0 18px; font-size: 38px; line-height: 1.04; font-weight: 600; letter-spacing: -.045em; text-wrap: balance">{{item.title}}</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.42; letter-spacing: -.012em; text-wrap: pretty">{{item.tldr}}</p>
+<sc-if value="{{item.url}}" hint-placeholder-val="{{ true }}"><a href="{{item.url}}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 15px; text-underline-offset: 4px">{{item.openLabel}}</a></sc-if>
+<h3 style="margin: 28px 0 4px; font-size: 19px; font-weight: 600; letter-spacing: -.02em">Key takeaways</h3>
+<sc-for list="{{item.bullets}}" as="b" hint-placeholder-count="3"><p style="margin: 0; padding: 15px 0; border-bottom: 1px solid var(--line); font-size: 17px; line-height: 1.5; text-wrap: pretty">{{b}}</p></sc-for>
+<sc-if value="{{item.analogy}}" hint-placeholder-val="{{ true }}"><div style="margin-top: 30px; padding: 24px 26px; border-radius: 24px; background: var(--fill)"><h3 style="margin: 0 0 8px; font-size: 15px; font-weight: 500; color: var(--acc)">Everyday analogy</h3><p style="margin: 0; font-size: 18px; line-height: 1.5; text-wrap: pretty">{{item.analogy}}</p></div></sc-if>
+<sc-if value="{{item.whyItMatters}}" hint-placeholder-val="{{ true }}"><h3 style="margin: 30px 0 8px; font-size: 19px; font-weight: 600; letter-spacing: -.02em">{{item.whyTitle}}</h3><p style="margin: 0; font-size: 17px; line-height: 1.55; text-wrap: pretty">{{item.whyItMatters}}</p></sc-if>
+<h3 style="margin: 32px 0 12px; font-size: 19px; font-weight: 600; letter-spacing: -.02em">Quick recall</h3>
+<div style="display: grid; gap: 12px">
+<sc-for list="{{item.cards}}" as="c" hint-placeholder-count="2"><button onClick="{{c.flip}}" aria-label="{{c.aria}}" style="padding: 0; border: 0; background: none; perspective: 1200px; text-align: left"><span class="fl" style="display: grid; transform: {{c.turn}}"><span style="grid-area: 1 / 1; box-sizing: border-box; min-height: 118px; padding: 22px 24px; border-radius: 20px; background: #f3f1ec; color: #17181c; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -.015em">{{c.question}}</span><span style="grid-area: 1 / 1; box-sizing: border-box; min-height: 118px; padding: 22px 24px; border-radius: 20px; background: {{item.back}}; color: #fff; font-size: 17px; line-height: 1.45; transform: rotateY(180deg)">{{c.answer}}</span></span></button></sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 16px clamp(22px, 4vw, 44px) 22px; border-top: 1px solid var(--line)"><button class="p" onClick="{{learn}}" aria-pressed="{{item.completed}}" style="flex: 1; height: 50px; border: 0; border-radius: 25px; font-size: 16px; font-weight: 500; background: {{item.lbg}}; color: {{item.lfg}}">{{item.learnLabel}}</button><button class="p" onClick="{{archive}}" style="height: 50px; padding: 0 22px; border: 0; border-radius: 25px; font-size: 16px; font-weight: 500; background: var(--fill)">{{item.archLabel}}</button><button class="q" onClick="{{remove}}" aria-label="Delete" style="width: 50px; height: 50px; border: 0; border-radius: 25px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M9.500 7V4h5v3M6.500 7l1 13h9l1-13"></path></svg></button></div>
+</aside>
+</sc-if>
+
+<sc-if value="{{rep}}" hint-placeholder-val="{{ false }}">
+<aside class="in" data-report tabindex="-1" role="dialog" aria-label="JD check report" style="position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); box-sizing: border-box; display: flex; flex-direction: column; background: var(--panel); box-shadow: -30px 0 90px rgba(0,0,0,.35); outline: none">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 8px clamp(22px, 4vw, 44px)"><span style="font-size: 15px; color: var(--mute)">{{rep.meta}}</span><button class="q" onClick="{{rep.close}}" aria-label="Close report" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>
+<div style="flex: 1; overflow-y: auto; padding: 8px clamp(22px, 4vw, 44px) 36px">
+<sc-if value="{{rep.all}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 38px; line-height: 1.04; font-weight: 600; letter-spacing: -.045em; text-wrap: balance">{{rep.role}}</h2>
+<p style="margin: 14px 0 0; font-size: 19px; line-height: 1.45; text-wrap: pretty">{{rep.summary}}</p>
+<sc-if value="{{rep.hasGaps}}" hint-placeholder-val="{{ true }}"><h3 style="margin: 34px 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em">Learn next</h3><sc-for list="{{rep.gaps}}" as="k" hint-placeholder-count="3"><button class="q" onClick="{{k.go}}" style="width: calc(100% + 24px); margin: 0 -12px; min-height: 54px; padding: 0 12px; border: 0; border-radius: 16px; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; font-size: 17px"><span style="font-weight: 500">{{k.skill}}</span><span style="flex: none; font-size: 15px; color: {{k.ink}}">{{k.tag}}</span></button></sc-for></sc-if>
+<h3 style="margin: 30px 0 6px; font-size: 19px; font-weight: 600; letter-spacing: -.02em">Already in your library</h3>
+<sc-if value="{{rep.noCov}}" hint-placeholder-val="{{ false }}"><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.5; color: var(--mute)">No matching digests yet. Break down a gap or two, then run this check again.</p></sc-if>
+<sc-for list="{{rep.cov}}" as="k" hint-placeholder-count="3"><button class="q" onClick="{{k.go}}" style="width: calc(100% + 24px); margin: 0 -12px; min-height: 54px; padding: 0 12px; border: 0; border-radius: 16px; background: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; font-size: 17px"><span style="font-weight: 500">{{k.skill}}</span><span style="flex: none; font-size: 15px; color: {{k.ink}}">{{k.tag}}</span></button></sc-for>
+<div style="height: 1px; background: var(--line); margin: 32px 0 30px"></div>
+</sc-if>
+<p style="margin: 0 0 6px; font-size: 15px; font-weight: 500; color: var(--acc)">Weekend proof project</p>
+<h2 style="margin: 0; font-size: 28px; line-height: 1.1; font-weight: 600; letter-spacing: -.035em; text-wrap: balance">{{rep.title}}</h2>
+<p style="margin: 12px 0 14px; font-size: 17px; line-height: 1.5; text-wrap: pretty">{{rep.pitch}}</p>
+<sc-for list="{{rep.steps}}" as="k" hint-placeholder-count="3"><div style="display: flex; gap: 18px; padding: 15px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.45"><span style="flex: none; width: 14px; font-weight: 600; color: var(--acc)">{{k.n}}</span><span>{{k.text}}</span></div></sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 16px clamp(22px, 4vw, 44px) 22px; border-top: 1px solid var(--line)"><button class="p" onClick="{{rep.again}}" style="flex: 1; height: 50px; border: 0; border-radius: 25px; font-size: 16px; font-weight: 500; background: var(--btn); color: var(--btnink)">New check</button><button class="q" onClick="{{rep.del}}" style="height: 50px; padding: 0 22px; border: 0; border-radius: 25px; font-size: 16px; font-weight: 500; background: var(--fill)">Delete</button></div>
+</aside>
+</sc-if>
+
+<sc-if value="{{adding}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: grid; place-items: safe center; padding: 16px; box-sizing: border-box; overflow-y: auto">
+<div onClick="{{closeAdd}}" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(5,6,9,.62)"></div>
+<form class="up" role="dialog" aria-label="Add a link" onSubmit="{{submit}}" style="position: relative; width: min(860px, 100%); box-sizing: border-box; display: flex; border-radius: 34px; overflow: hidden; background: var(--panel); box-shadow: 0 40px 120px rgba(0,0,0,.55)">
+<div class="wide" style="flex: none; width: 300px; position: relative; background: #cfccc5; color: #1b1c20">
+<sc-if value="{{preview}}" hint-placeholder-val="{{ false }}"><img src="{{preview}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></sc-if>
+<sc-if value="{{noPreview}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding: 36px 32px; font-size: 27px; line-height: 1.08; font-weight: 600; letter-spacing: -.035em">Every link becomes a painting on your wall.</p></sc-if>
+</div>
+<div style="flex: 1; min-width: 0; padding: clamp(24px, 3vw, 38px)">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.04em">Add a link</h2><button class="q" type="button" onClick="{{closeAdd}}" aria-label="Close" style="width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>
+<p style="margin: 6px 0 22px; font-size: 16px; line-height: 1.45; color: var(--mute)">{{addLine}}</p>
+<div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 15px"><label for="tl-url" style="font-weight: 500">Link</label><span role="status" style="color: var(--acc); font-weight: 500">{{detected}}</span></div>
+<input id="tl-url" data-url value="{{f.url}}" onChange="{{setUrl}}" placeholder="{{urlHint}}" inputmode="url" autocomplete="off" style="width: 100%; height: 54px; box-sizing: border-box; padding: 0 20px; border: 0; border-radius: 18px; background: var(--fill); font-size: 17px">
+<sc-if value="{{f.need}}" hint-placeholder-val="{{ false }}"><div class="up" style="margin-top: 16px"><label for="tl-raw" style="display: block; margin-bottom: 8px; font-size: 15px; line-height: 1.45">This prototype can’t open links by itself. Paste the text or caption and it will pull out the key points.</label><textarea id="tl-raw" value="{{f.raw}}" onChange="{{setRaw}}" rows="4" style="width: 100%; box-sizing: border-box; padding: 14px 20px; border: 0; border-radius: 18px; background: var(--fill); font-size: 16px; line-height: 1.45; resize: none"></textarea></div></sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px">
+<label style="font-size: 15px; font-weight: 500">Topic, optional<input value="{{f.topic}}" onChange="{{setTopic}}" placeholder="Auto-detect" style="width: 100%; height: 48px; margin-top: 8px; box-sizing: border-box; padding: 0 18px; border: 0; border-radius: 16px; background: var(--fill); font-size: 16px; font-weight: 400"></label>
+<label style="font-size: 15px; font-weight: 500">Title, optional<input value="{{f.title}}" onChange="{{setTitle}}" placeholder="Auto-detect" style="width: 100%; height: 48px; margin-top: 8px; box-sizing: border-box; padding: 0 18px; border: 0; border-radius: 16px; background: var(--fill); font-size: 16px; font-weight: 400"></label>
+</div>
+<p style="margin: 22px 0 8px; font-size: 15px; color: var(--mute)">No link handy? Try a sample.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{samples}}" as="s" hint-placeholder-count="5"><button class="p" type="button" onClick="{{s.pick}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--fill); font-size: 15px">{{s.label}}</button></sc-for></div>
+<p role="alert" style="margin: 14px 0 0; min-height: 22px; font-size: 15px; color: var(--acc)">{{f.err}}</p>
+<button class="p" type="submit" disabled="{{f.busy}}" style="margin-top: 8px; width: 100%; height: 54px; border: 0; border-radius: 27px; background: var(--btn); color: var(--btnink); font-size: 17px; font-weight: 500">{{submitLabel}}</button>
+</div>
+</form>
+</div>
+</sc-if>
+
+<sc-if value="{{lens}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; display: grid; place-items: safe center; padding: 16px; box-sizing: border-box; overflow-y: auto">
+<div onClick="{{lens.close}}" aria-hidden="true" style="position: fixed; inset: 0; background: rgba(5,6,9,.62)"></div>
+<section class="up" data-lens tabindex="-1" role="dialog" aria-label="How do you want to learn?" style="position: relative; width: min(900px, 100%); max-height: calc(100vh - 32px); box-sizing: border-box; display: flex; border-radius: 34px; overflow: hidden; background: var(--panel); box-shadow: 0 40px 120px rgba(0,0,0,.55); outline: none">
+<div class="wide" style="flex: none; width: 320px; position: relative; background: #cfccc5"><img src="{{lens.art}}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"></div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: clamp(22px, 3vw, 38px) clamp(22px, 3vw, 38px) 6px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px"><h2 style="margin: 0; padding-top: 4px; font-size: 32px; line-height: 1.05; font-weight: 600; letter-spacing: -.042em; text-wrap: balance">How do you want to learn?</h2><button class="q" onClick="{{lens.close}}" aria-label="Close" style="flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 22px; background: none; display: grid; place-items: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5L5 19"></path></svg></button></div>
+<p style="margin: 8px 0 32px; max-width: 460px; font-size: 16px; line-height: 1.45; color: var(--mute); text-wrap: pretty">Every article and video will be broken down to fit you.</p>
+<h3 id="tl-who" style="margin: 0 0 12px; font-size: 16px; font-weight: 600">Who are you?</h3>
+<div role="group" aria-labelledby="tl-who" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px">
+<sc-for list="{{lens.roles}}" as="o" hint-placeholder-count="4"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 64px; padding: 0 20px; border: 0; border-radius: 20px; text-align: left; font-size: 17px; font-weight: 600; letter-spacing: -.015em; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
+</div>
+<h3 id="tl-pace" style="margin: 30px 0 12px; font-size: 16px; font-weight: 600">Your daily budget</h3>
+<div role="group" aria-labelledby="tl-pace" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{lens.paces}}" as="o" hint-placeholder-count="3"><button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="min-height: 64px; padding: 0 20px; border: 0; border-radius: 20px; text-align: left; font-size: 17px; font-weight: 600; letter-spacing: -.015em; background: {{o.bg}}; color: {{o.fg}}">{{o.label}}</button></sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 30px clamp(22px, 3vw, 38px) clamp(20px, 2.6vw, 36px)"><button class="q" onClick="{{lens.skip}}" style="height: 52px; margin-left: -18px; padding: 0 18px; border: 0; border-radius: 26px; background: none; font-size: 16px; font-weight: 500">Skip for now</button><button class="p" onClick="{{lens.save}}" style="height: 52px; padding: 0 30px; border: 0; border-radius: 26px; background: var(--btn); color: var(--btnink); font-size: 17px; font-weight: 500">Save my lens</button></div>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="up" role="status" style="position: absolute; left: 50%; top: 84px; margin-left: -130px; width: 260px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 4px 6px 4px 22px; border-radius: 26px; background: var(--btn); color: var(--btnink); font-size: 15px"><span>{{toast}}</span><button onClick="{{undo}}" style="height: 44px; padding: 0 16px; border: 0; background: none; font-weight: 600">Undo</button></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scene":{"editor":"enum","options":["empty","library","reader","revise","today","add","archive","drop","onboard","jd","jdwall","jdgap","jdreport"],"default":"empty","section":"Preview"},"mode":{"editor":"enum","options":["dark","light"],"default":"dark","section":"Preview"},"still":{"editor":null,"default":false},"$preview":{"width":1440,"height":900}}'>
+const R = 1000, C = 420, FAR = R + C;
+const LABEL = { youtube: 'YouTube video', short: 'Short', article: 'Article', reel: 'Reel', x: 'X post' };
+const HINT = { youtube: 'https://youtube.com/watch?v=', short: 'https://youtube.com/shorts/', article: 'https://', reel: 'https://instagram.com/reel/', x: 'https://x.com/' };
+const PAL = [
+  ['#0f6b4f', '#d8322a', '#f2b632', '#12100e', '#f3e3c7'],
+  ['#e9a92c', '#0e5a43', '#c5301f', '#15110e', '#fbe9c4'],
+  ['#e6cda6', '#1f3fa8', '#c8321f', '#14120f', '#fff4dd'],
+  ['#1d3b8f', '#ee6a2b', '#f3d9ae', '#0f1020', '#8fb8e8'],
+  ['#b5301e', '#f1b43a', '#123c33', '#160d0b', '#f6dcc0'],
+  ['#117a86', '#f2c84b', '#e5512d', '#0b1719', '#f4e6cd']];
+const BACK = ['#0d5a43', '#0e5a43', '#1f3fa8', '#1d3b8f', '#a12a1a', '#0d626c'];
+const S = [
+  ['youtube', 'https://youtube.com/watch?v=sample', 'How attention works', 'Transformers', '9 min', 'Attention lets a model look back at every earlier word and decide which ones matter for the next one.', ['Each word asks a question, and every other word offers an answer. The best matches get the most weight.', 'Many attention heads run side by side, so one can follow grammar while another follows meaning.', 'All words are compared at once, which is why transformers train so well on modern hardware.'], 'Think of a dinner table. You hear everyone, but you lean in towards the person whose story matters to your next sentence.', 'Context length, cost and quality all trace back to how much a model has to pay attention to.', [['What does attention decide?', 'How much each earlier word should influence the next one.'], ['Why use several heads?', 'Each head can track a different kind of relationship at the same time.']], 2],
+  ['article', 'https://example.com/what-rag-does', 'What RAG actually does', 'Retrieval', '6 min', 'RAG looks things up first, then answers using what it found.', ['Your documents are split into chunks and stored so they can be searched by meaning.', 'The question pulls back the closest chunks, which are placed in front of the model.', 'Most bad answers come from bad retrieval, so fix the search before the prompt.'], 'It is an open-book exam. The student is the same, but the right page is already on the desk.', 'It keeps answers current and checkable without retraining a model.', [['What happens before a RAG system answers?', 'It searches your documents and hands the closest passages to the model.'], ['Where should you look first when RAG fails?', 'At retrieval. If the right passage was never found, no prompt can save it.']], 0],
+  ['short', 'https://youtube.com/shorts/sample', 'Tokens in 60 seconds', 'Basics', '1 min', 'Models read tokens, which are small pieces of words, not whole words.', ['Common words are often one token. Rare words get split into several.', 'Price and context limits are both counted in tokens.', 'Splitting is why models can stumble when asked to count letters.'], 'Like Lego bricks. A few common shapes can build almost any sentence.', 'Knowing token counts helps you predict cost before you send anything.', [['What is a token?', 'A small chunk of text, often a word or part of one.']], 1],
+  ['reel', 'https://instagram.com/reel/sample', 'Why models make things up', 'Reliability', '2 min', 'A model predicts likely text, and likely is not the same as true.', ['Fluent wording tells you nothing about accuracy.', 'Gaps in knowledge get filled with whatever sounds plausible.', 'Giving sources and permission to say “I don’t know” both help.'], 'A confident friend who would rather guess the directions than admit they are lost.', 'Anything high stakes needs a source or a check built around the model.', [['Why do models make things up?', 'They predict plausible text and have no built-in check for truth.']], 3],
+  ['x', 'https://x.com/sample/status/1', 'Prompt first, fine-tune later', 'Building', '1 min', 'Try a better prompt before you train anything.', ['Prompts change in minutes. Fine-tuning needs data, time and upkeep.', 'Fine-tune for a steady style or format, not for new facts.', 'Write a small test set first so you can tell if either one helped.'], 'Give clearer directions before you buy a new car.', 'It saves weeks on problems that a clear example would have solved.', [['When is fine-tuning worth it?', 'When you need a consistent style or format that prompting cannot hold.']], 4],
+  ['article', 'https://example.com/embeddings', 'Embeddings, without the maths', 'Retrieval', '7 min', 'Embeddings turn meaning into a position, so similar ideas sit close together.', ['Text goes in, a long list of numbers comes out.', 'Distance between two lists is a rough measure of how related they are.', 'Search, recommendations and clustering can all use the same embeddings.'], 'A library where books shelve themselves next to their closest relatives.', 'They are the quiet layer under most search and retrieval features.', [['What does closeness mean for embeddings?', 'That two pieces of text have related meaning.']], 5],
+  ['youtube', 'https://youtube.com/watch?v=sample2', 'What is an agent?', 'Agents', '12 min', 'An agent is a model that can use tools in a loop until the job is done.', ['It picks an action, sees the result, then decides what to do next.', 'Good tools and clear stopping rules matter more than clever prompts.', 'Longer tasks mean more chances to drift, so check progress along the way.'], 'A cook who tastes as they go, rather than one reading out a recipe.', 'It moves models from answering questions to finishing work.', [['What makes something an agent?', 'It chooses actions, sees results and repeats until it finishes.']], 4]
+];
+// Daily drops: titles, links, sources and hooks from lib/dailyDrops.ts. Then summary, 6 bullets, analogy, a lens per role, cards.
+const D = [
+  ['article', 'https://www.anthropic.com/research/building-effective-ai-agents', 'Building Effective AI Agents', 'Agents', 'Anthropic', 'The clearest starting point on when to use simple workflows vs. real AI agents.', 'Start with the simplest thing that works, and only add agent freedom when the task truly needs it.', ['A workflow follows steps you wrote. An agent chooses its own steps.', 'One well-built prompt is often enough, so try that first.', 'Common patterns include chaining, routing and running steps in parallel.', 'Agents suit open-ended work where you cannot predict the steps.', 'More freedom usually costs more time and money.', 'Describe your tools as carefully as you write your prompts.'], 'A workflow is a recipe card. An agent is a chef deciding what to cook from the fridge.', { builder: 'Before you ship, ask whether fixed steps would do the job. They are easier to test and fix.', product: 'Fixed workflows are easier to monitor, hand over and budget for than open-ended agents.', switcher: 'Being able to explain workflow versus agent, with a use for each, is a strong interview answer.', founder: 'Skip the agent label if a simple workflow delivers the value. Save complexity for where it pays.' }, [['How does an agent differ from a workflow?', 'An agent picks its own steps. A workflow follows steps you set.'], ['When is an agent worth it?', 'When the task is open-ended and the steps cannot be known in advance.']], 3],
+  ['article', 'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents', 'Effective Context Engineering for AI Agents', 'Context', 'Anthropic', 'Why stuffing too much info into an AI actually makes it dumber—and how to fix it.', 'Give the model the smallest set of useful information, because its attention runs out.', ['Context is everything the model can see at once, not only your prompt.', 'As context grows, the model gets worse at recalling details in it.', 'Aim for few words that carry a lot of signal.', 'Let the agent fetch details when needed instead of loading everything first.', 'Summarize long sessions so the important parts carry forward.', 'Notes and helper agents keep the main thread clean.'], 'Packing for a trip. A small, well-chosen bag beats dragging the whole wardrobe.', { builder: 'Decide what the model must see at each step before you add another document.', product: 'Leaner context can mean lower cost and steadier quality across the team’s workflows.', switcher: 'Explain it as managing a limited attention budget, then give one example of trimming it.', founder: 'Better context is often a cheaper win than waiting for a better model.' }, [['Why can more context hurt?', 'The model’s attention is limited, so key details get harder to recall.'], ['What is good context?', 'The smallest set of information that makes the right answer likely.']], 5],
+  ['youtube', 'https://www.youtube.com/watch?v=D7_ipDqhtwk', 'How We Build Effective Agents (Barry Zhang)', 'Agents', 'AI Engineer Summit', 'Straight from Anthropic’s Applied AI team on keeping real-world agents simple.', 'Do not build agents for everything, keep them simple, and try to see the task as the agent does.', ['Agents fit tasks that are complex and valuable enough to justify the cost.', 'If you can map every decision, build a workflow instead.', 'An agent needs only an environment, tools and a clear prompt to begin.', 'Get the behaviour right first, then tune speed and cost.', 'Look at only what the agent sees, and gaps become obvious.', 'Check how costly mistakes are, and how easily you would spot them.'], 'Like guiding someone over the phone. You have to picture only what they can see.', { builder: 'Start with three parts, the environment, tools and prompt, before you add anything clever.', product: 'Use task value and cost of error to decide which workflows deserve an agent.', switcher: 'Have a simple checklist ready for when you would not use an agent.', founder: 'Point agents at high-value, hard-to-map work. Leave the rest as workflows.' }, [['What three parts does a basic agent need?', 'An environment, a set of tools and a clear prompt.'], ['How do you find an agent’s blind spots?', 'Look at only the information it can see at each step.']], 1],
+  ['article', 'https://modelcontextprotocol.io', 'Model Context Protocol (MCP) Overview', 'Tools', 'MCP Official Docs', 'Think of MCP as the USB-C port that lets any AI plug into any tool or database.', 'MCP is a shared, open way to connect AI apps to outside tools and data.', ['Build a connection once and many AI apps can use it.', 'A server offers tools or data. A client inside the AI app connects to it.', 'Servers can share tools, data and ready-made prompts.', 'It replaces a pile of one-off integrations.', 'A server can run on your computer or somewhere online.', 'Only connect servers you trust, and give them the least access they need.'], 'One USB-C cable instead of a drawer full of chargers.', { builder: 'Look for an existing server before you build your own integration.', product: 'Shared connections mean fewer custom integrations for the team to maintain.', switcher: 'Lead with the USB-C comparison, then name the client and the server.', founder: 'Offering an MCP server can put your product inside the AI apps people already use.' }, [['What problem does MCP solve?', 'It replaces many custom integrations with one shared standard.'], ['What does an MCP server do?', 'It offers tools or data that AI apps can connect to.']], 0],
+  ['article', 'https://developers.facebook.com/docs/whatsapp/pricing', 'WhatsApp Business Platform Pricing & Windows', 'Delivery', 'Meta Docs', 'The 24-hour reply window, templates, and per-message billing before you ship a bot.', 'Who messages first, and when, decides what you can send on WhatsApp and what it costs.', ['A customer message opens a 24-hour window for free-form replies.', 'Outside that window you need a pre-approved template.', 'Templates are billed per message, by category and country.', 'Marketing, utility and authentication templates are priced differently.', 'Each new customer message restarts the 24 hours.', 'Rates change, so check the current price list before you launch.'], 'A shop door the customer opens. While it is open you can chat. Once it shuts, you post a letter.', { builder: 'Design the bot around the 24-hour window before you write any messages.', product: 'Forecast cost by template category and country, and plan who owns template approval.', switcher: 'It is a good example of a platform rule shaping a product decision.', founder: 'Your cost per customer depends on how often you message first.' }, [['What opens the 24-hour window?', 'A message from the customer.'], ['What do you need outside the window?', 'A pre-approved template message.']], 4]
+];
+// Stand-in for /api/jd-gap: spots skills by keyword. key, name, in the JD, in your library, drop index, why, note, search.
+const SK = [
+  ['agents', 'AI agents', /\bagents?\b/gi, /agent/i, 0, 'They want someone who knows when an agent is worth it.', 'You can explain what an agent does and when to use one.', 'AI agents vs workflows explained simply'],
+  ['rag', 'RAG and retrieval', /\brag\b|retrieval|vector|knowledge base/gi, /\brag\b|retrieval|embedding/i, -1, 'Answers here need to come from the company’s own documents.', 'You know how retrieval finds the right page before a model answers.', 'RAG explained for beginners'],
+  ['prompt', 'Prompt design', /prompt/gi, /prompt/i, -1, 'Clear prompts are the quickest way to improve results.', 'You know to fix the prompt before anything bigger.', 'prompt design for beginners'],
+  ['context', 'Context engineering', /context|memory/gi, /context/i, 1, 'Long conversations only work if the model sees the right details.', 'You know how to keep context small and useful.', 'context engineering explained simply'],
+  ['evals', 'Evals', /\beval\w*|test sets?|quality/gi, /\bevals?\b/i, -1, 'You would be asked to show that a change made things better.', 'You know how to test whether a change helped.', 'LLM evals for beginners'],
+  ['tools', 'Tool integrations', /\bmcp\b|integrat\w+|\bapis?\b/gi, /\bmcp\b|\btools\b/i, 3, 'The AI has to work with the systems the team already uses.', 'You know how AI apps connect to outside tools.', 'Model Context Protocol explained simply'],
+  ['msg', 'WhatsApp delivery', /whatsapp|messaging/gi, /whatsapp/i, 4, 'Their customers are on WhatsApp, which has its own rules and costs.', 'You know the reply window and template rules.', 'WhatsApp Business Platform pricing explained'],
+  ['trust', 'Reducing made-up answers', /hallucinat\w*|reliab\w*|guardrails?|accura\w+/gi, /make things up|reliability|hallucinat/i, -1, 'Wrong answers cost them customer trust.', 'You know why models make things up and what helps.', 'how to reduce LLM hallucinations'],
+  ['cost', 'Cost and tokens', /\bcosts?\b|tokens?|latency/gi, /tokens?|\bcosts?\b/i, -1, 'Someone has to keep the monthly bill predictable.', 'You know how tokens drive cost.', 'LLM token costs explained'],
+  ['llm', 'How LLMs work', /\bllms?\b|language models?|transformers?/gi, /attention|transformer/i, -1, 'You need the basics to talk with engineers.', 'You can explain attention in plain words.', 'how LLMs work for beginners']
+];
+const PJ = {
+  evals: ['Score a support bot on 20 real questions', 'It shows you can measure quality, not only talk about it.', ['Write 20 customer questions with the answer you would expect.', 'Run them through a model and mark each reply right or wrong.', 'Change one thing, run them again and write up what improved.']],
+  tools: ['Connect an AI app to one tool you use', 'It shows you can get AI working with real systems.', ['Pick one tool, such as your calendar or notes.', 'Connect it with an existing MCP server.', 'Record a two-minute demo of one task done start to finish.']],
+  msg: ['Map a WhatsApp support flow with costs', 'It shows you can plan a launch within real platform rules.', ['Sketch one conversation from first message to resolved.', 'Mark where the 24-hour window closes and a template is needed.', 'Estimate the cost of 1,000 conversations from the current price list.']],
+  rag: ['Build a question bot for one document', 'It shows you can ground answers in a real source.', ['Choose a public document of about 20 pages.', 'Set up a bot that answers from it and quotes the passage.', 'Test ten questions and note where it found the wrong page.']],
+  other: ['Fix one broken AI workflow', 'It shows how you find a problem, fix it and explain the result.', ['Pick a small AI task that often goes wrong for you.', 'Write down what the model could see each time it failed.', 'Fix the cause and share a one-page before and after.']]
+};
+const JD = 'AI Product Manager, Customer Support\n\nYou will own our support agents from first idea to launch. You will decide where agents help and where a simple flow is enough.\n\nWhat you will do\nRun evals on every release and report on quality.\nImprove retrieval from our knowledge base and cut hallucinations.\nLead integrations with our CRM through APIs.\nLaunch on WhatsApp and keep costs predictable.\nManage context in long customer conversations.';
+function gapCheck(text, items) {
+  const cov = [], gaps = [];
+  SK.forEach(k => { const n = (text.match(k[2]) || []).length; if (!n) return; const m = items.filter(i => k[3].test(i.title + ' ' + i.topic)); if (m.length) cov.push({ skill: k[1], note: k[6], ids: m.map(i => i.id) }); else gaps.push({ key: k[0], skill: k[1], why: k[5], drop: k[4], q: k[7], high: n > 1 }); });
+  if (!cov.length && !gaps.length) return null;
+  if (gaps.length && !gaps.some(g => g.high)) gaps[0].high = true; gaps.sort((a, b) => b.high - a.high); gaps.splice(6);
+  const one = text.trim().split('\n')[0].trim(), all = cov.length + gaps.length, pj = PJ[(gaps.find(g => PJ[g.key]) || {}).key] || PJ.other;
+  return { id: 'j' + Date.now(), role: one.length < 60 && !/[.:]$/.test(one) ? one : 'Target AI role', score: Math.round(cov.length / all * 100), summary: 'You already have ' + cov.length + ' of the ' + all + ' skills covered.' + (gaps.length ? ' Start with ' + gaps[0].skill + '.' : ''), cov, gaps, pj };
+}
+const ROLE = { builder: ['Non-tech builder', 'Builder', 'Shipping your first AI app or automation without heavy coding.', 'builders', 'short', 1], product: ['Product / Ops', 'Product / Ops', 'Managing AI workflows, teams, quality, and costs at work.', 'product and ops', 'article', 0], switcher: ['Career switcher', 'Career', 'Getting market-ready and speaking confidently in interviews.', 'career switchers', 'reel', 3], founder: ['Founder', 'Founder', 'Spotting high-leverage AI ideas, ROI, and what to prioritize.', 'founders', 'youtube', 2] };
+const PACE = { '2m': ['2 min', 'Skim', '3 bullets', 3, '2 min skim'], '5m': ['5 min', 'Read', '4–5 bullets', 5, '5 min read'], '10m': ['10 min', 'Deep dive', '6 bullets', 6, '10 min deep dive'] };
+const PROF = { role: 'builder', pace: '5m', onboarded: false };
+const dayIdx = () => { const n = new Date(); return Math.floor((n - new Date(n.getFullYear(), 0, 0)) / 864e5) % D.length; };
+const mkDrop = (x, pr) => ({ id: 'd' + Date.now(), type: x[0], url: x[1], domain: dom(x[1]), title: x[2], topic: x[3], time: PACE[pr.pace][4], tldr: x[6], bullets: x[7].slice(0, PACE[pr.pace][3]), analogy: x[8], whyItMatters: x[9][pr.role], tailoredFor: pr.role, cards: x[10].map(c => ({ question: c[0], answer: c[1], status: 'new' })), pal: x[11], completed: false, archived: false });
+const mk = (s, i) => ({ id: 's' + i + '-' + Date.now(), type: s[0], url: s[1], domain: dom(s[1]), title: s[2], topic: s[3], time: s[4], tldr: s[5], bullets: s[6], analogy: s[7], whyItMatters: s[8], cards: s[9].map(c => ({ question: c[0], answer: c[1], status: 'new' })), pal: s[10], completed: false, archived: false });
+function dom(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'link'; } }
+function kind(u) { const h = dom(u); let p = ''; try { p = new URL(u).pathname; } catch (e) {} if (/^(m\.)?youtube\.com$|^youtu\.be$/.test(h)) return p.startsWith('/shorts/') ? 'short' : 'youtube'; if (/^(mobile\.)?(x|twitter)\.com$/.test(h)) return 'x'; if (/^(m\.)?instagram\.com$/.test(h)) return 'reel'; return 'article'; }
+const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
+const arts = {};
+function rnd(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function paint(type, seed, pal) {
+  const id = type + seed + pal; if (arts[id]) return arts[id];
+  const w = 540, h = 720, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), r = rnd(seed), [bg, a, b, k, l] = PAL[pal % 6], F = (col, fn) => { g.fillStyle = col; g.beginPath(); fn(); g.fill(); };
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  if (type === 'youtube') {
+    const y = h * (.4 + r() * .12), x = w * (.36 + r() * .28);
+    [[330, b], [262, a], [196, l], [132, k]].forEach(([q, col], i) => F(col, () => g.arc(x, y, q, Math.PI * (i % 2), Math.PI * (i % 2 + 1))));
+    [[330, a], [262, k], [196, b], [132, l]].forEach(([q, col], i) => F(col, () => g.arc(x, y + 10, q, Math.PI * ((i + 1) % 2), Math.PI * ((i + 1) % 2 + 1))));
+    F(bg, () => { g.moveTo(x - 38, y - 58); g.lineTo(x + 66, y + 5); g.lineTo(x - 38, y + 68); });
+  } else if (type === 'short') {
+    const cols = [a, k, b, l, a]; for (let i = 0; i < 5; i++) { const x = 24 + i * 101, t = 60 + r() * 250, e = h - 50 - r() * 210; F(cols[i], () => g.roundRect(x, t, 88, e - t, 44)); F(cols[(i + 2) % 5], () => g.arc(x + 44, t + 44 + r() * (e - t - 100), 30, 0, 7)); }
+  } else if (type === 'article') {
+    for (let i = 0; i < 9; i++) { const y = 40 + i * 74, n = 110 + r() * 330, o = i % 2 ? 40 : w - 40 - n; F([a, k, b, l][(i + (r() * 2 | 0)) % 4], () => { g.moveTo(o, y); g.lineTo(o + n, y - 18); g.lineTo(o + n, y + 46); g.lineTo(o, y + 64); }); }
+    F(k, () => g.ellipse(w * .5, h * .5, 74, 74, 0, 0, 7)); F(b, () => g.arc(w * .5, h * .5, 40, 0, 7));
+  } else if (type === 'reel') {
+    g.lineCap = 'butt'; const q = r() * 80; [[k, 0], [a, 62], [b, 124], [l, 186]].forEach(([col, o]) => { g.strokeStyle = col; g.lineWidth = 60; g.beginPath(); g.moveTo(-60 + o, h + 60); g.bezierCurveTo(20 + o, 250 - q, 560 - o * .5, 620 + q - o, 360 + o * .55, 300 - o * .3); g.bezierCurveTo(300 + o * .4, 130 - o * .2, 90 + o, 120 + o * .3, 30 + o * .8, -60); g.stroke(); });
+    F(l, () => g.arc(420, 130, 58, 0, 7));
+  } else {
+    const t = 60 + r() * 60; F(k, () => { g.moveTo(-20, t); g.lineTo(150, -20); g.lineTo(w + 20, h - t); g.lineTo(w - 130, h + 20); }); F(a, () => { g.moveTo(w + 20, t + 20); g.lineTo(w - 160, -20); g.lineTo(-20, h - t - 40); g.lineTo(140, h + 20); });
+    F(b, () => g.arc(w * .5, h * .49, 96, 0, 7)); F(l, () => g.arc(w * .5, h * .49, 50, 0, 7)); [[70, 360], [w - 70, 360]].forEach(p => F(l, () => g.arc(p[0], p[1], 30, 0, 7)));
+  }
+  for (let i = 0; i < 2600; i++) { g.strokeStyle = i % 2 ? 'rgba(255,255,255,.055)' : 'rgba(0,0,0,.06)'; g.lineWidth = .6 + r() * 1.6; const x = r() * w, y = r() * h, n = 14 + r() * 60; g.beginPath(); g.moveTo(x, y); g.lineTo(x + n * .55, y + n); g.stroke(); }
+  return arts[id] = { c, src: c.toDataURL('image/jpeg', .9) };
+}
+const FS = `precision highp float;uniform vec2 eye;uniform float H,f,top,bot,sp,pos,N,on,amb,lit,T,dim;uniform vec2 art,pool;uniform float ay;uniform sampler2D mp;uniform sampler2D tx;
+const float R=1000.,C=420.;
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(h2(i),h2(i+vec2(1,0)),u.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),u.x),u.y);}
+float lamp(float i){float d=abs(i-pos);return step(-.5,i)*step(i,N-.5)*smoothstep(0.,1.,on*2.4-d*.28)*(.66+.34*exp(-d*d*1.4));}
+vec3 wall(float th,float y,float re){float q=floor(th/sp+pos+.5);float P=0.,G=0.,Z=.0001;
+for(int k=-1;k<=1;k++){float i=q+float(k);vec2 v=vec2((th-(i-pos)*sp)*R,y-ay)/pool;float d=length(v);vec4 m=texture2D(mp,vec2((clamp(i,0.,255.)+.5)/256.,.5));float z=lamp(i)*m.r*(smoothstep(1.18,.45,d)*.86+.14*smoothstep(1.9,.2,d));P=max(P,z);G+=z*z*m.g;Z+=z*z;}G/=Z;
+float g=(y+bot)/(top+bot);
+vec3 dk=mix(vec3(.052,.057,.070),vec3(.102,.108,.128),g);dk+=mix(vec3(.90,.855,.77),vec3(1.02,.66,.28),G)*P*dim;
+vec3 lt=mix(vec3(.70,.70,.70),vec3(.80,.805,.81),g)+mix(vec3(.21,.205,.19),vec3(.21,.09,-.14),G)*P*dim;
+vec3 c=mix(dk,lt,lit);c*=.72+.28*smoothstep(0.,.05,g);
+if(re>.5){vec2 a=vec2((th-(q-pos)*sp)*R/art.x+.5,.5-(y-ay)/art.y);if(q>-.5&&q<N-.5&&a.x>0.&&a.x<1.&&a.y>0.&&a.y<1.){float m=mod(q,32.);vec2 t=vec2(mod(m,8.),floor(m/8.));a=a*.97+.015;c=mix(c,texture2D(tx,(t+a)/vec2(8.,4.)).rgb*(.45+.55*min(1.,P*1.2)),smoothstep(0.,.5,P));}}
+return c;}
+vec3 sky(vec3 d){float e=clamp(d.y*1.5,0.,1.);vec3 dk=mix(vec3(.052,.066,.108),vec3(.018,.024,.046),e);vec2 s=vec2(atan(d.x,d.z),d.y)*95.;vec2 i=floor(s);float r=h2(i);vec2 o=fract(s)-.5-(vec2(h2(i+3.),h2(i+7.))-.5)*.6;dk+=vec3(.75,.8,.95)*step(.972,r)*smoothstep(.10,.0,length(o))*(.25+.6*h2(i+9.));return mix(dk,mix(vec3(.80,.83,.87),vec3(.70,.75,.82),e),lit);}
+void main(){vec2 p=vec2(gl_FragCoord.x-eye.x,gl_FragCoord.y-(H-eye.y))/f;vec3 d=vec3(p,1.);float A=p.x*p.x+1.;float t=(C+sqrt(C*C-A*(C*C-R*R)))/A;vec3 w=vec3(p.x*t,p.y*t,t-C);float px=t/f;
+vec3 c=wall(atan(w.x,w.z),clamp(w.y,-bot,top),0.);
+float up=clamp((w.y-top)/px+.5,0.,1.);if(up>0.)c=mix(c,sky(normalize(d)),up);
+c+=mix(vec3(.10,.105,.12),vec3(.12),lit)*exp(-abs(top-w.y)/(px*1.3));
+float dn=clamp((-bot-w.y)/px+.5,0.,1.);if(dn>0.){float s=min(bot/max(-p.y,1e-4),t);vec2 q=vec2(p.x*s,s-C);float rr=length(q);float near=clamp((FAR_-s)/900.,0.,1.);
+vec2 n=vec2(ns(q*vec2(.012,.030)+vec2(T*.22,T*.13)),ns(q*vec2(.016,.036)+vec2(9.-T*.15,T*.2)))-.5;n+=.22*(vec2(ns(q*.075+T*.35),ns(q*.082-T*.3+31.))-.5);
+vec3 r=vec3(p.x+n.x*.085,-p.y+n.y*.075,1.);float a=dot(r.xz,r.xz),b=dot(q,r.xz),e=rr*rr-R*R;float u=(-b+sqrt(max(b*b-a*e,0.)))/a;vec3 v=vec3(q.x+r.x*u,-bot+r.y*u,q.y+r.z*u);
+vec3 k=vec3(0.);float j=h2(gl_FragCoord.xy+.7)-.5;for(int i=0;i<5;i++){float o=(float(i)-2.+j)/2.;float vy=-bot+(v.y+bot)*2.1+o*(14.+70.*near);k+=vy>top?sky(normalize(r)):wall(atan(v.x,v.z)+o*.006*sin(float(i)*4.),max(vy,-bot),1.);}k/=5.;
+float fr=mix(.70,.34,near);
+vec3 base=mix(vec3(.022,.025,.034),vec3(.50,.505,.515),lit);vec3 fl=base+k*fr*mix(.92,.55,lit);
+fl*=mix(1.,.55,exp(-(R-rr)/16.));c=mix(c,fl,dn);}
+c+=(h2(gl_FragCoord.xy+.5)-.5)/170.;gl_FragColor=vec4(c,1.);}`.replace('FAR_', '1420.');
+class Component extends DCLogic {
+  constructor(p) {
+    super(p); const sc = p.scene ?? 'empty';
+    let d = this.seed(sc); d.jd = /^jd./.test(sc) ? [gapCheck(JD, d.items)] : []; d.theme = p.mode ?? 'dark';
+    if (sc === 'empty' && !p.still) { try { const v = JSON.parse(localStorage.getItem('tldr_gallery_v1')); if (v && Array.isArray(v.items)) d = { ...v, profile: ROLE[(v.profile || {}).role] && PACE[v.profile.pace] ? v.profile : PROF, jd: Array.isArray(v.jd) ? v.jd : [] }; } catch (e) {} }
+    const f = { url: '', raw: '', topic: '', title: '', need: false, err: '', busy: false };
+    this.state = { d, jd: { inp: sc === 'jd' || !d.jd.length, text: '', err: '', busy: false, id: d.jd.length ? d.jd[0].id : null, rep: sc === 'jdreport' ? 'all' : null }, tab: sc.startsWith('jd') ? 'jd' : sc === 'revise' ? 'revise' : sc === 'archive' ? 'archive' : 'library', sel: sc === 'reader' ? d.items[1].id : null, today: sc === 'today', add: sc === 'add', f: sc === 'add' ? { ...f, url: S[0][1] } : f, type: 'all', topic: 'all', fopen: false, month: 0, goal: '', di: sc === 'empty' ? dayIdx() : 0, db: false, lens: sc === 'onboard' ? { role: 'builder', pace: '5m' } : null, flips: {}, rv: { i: 0, flip: false, set: 'review' }, focus: 0, toast: '' };
+    this.F0 = f; const n = d.items.length; const at = sc === 'jdgap' ? d.jd[0].cov.length + 1 : sc.startsWith('jd') ? 0 : sc === 'reader' ? 3 : sc === 'archive' || sc === 'drop' ? 1 : !n ? 2 : sc === 'empty' ? 1 : 4;
+    this.pos = this.target = this.state.focus = at; this.on = p.still ? 1 : 0; this.zoom = 1; this.shift = 0; this.T = 3; this.snap = true;
+    this.prevS = this.state; this.rootRef = el => { this.root = el; };
+  }
+  seed(sc) {
+    if (sc === 'empty' || sc === 'onboard') return { items: [], goals: [], streak: [], profile: PROF };
+    const items = S.map(mk); items[2].completed = true; if (sc === 'archive') items.forEach((x, i) => { x.archived = i > 3; });
+    return { items, profile: { ...PROF, onboarded: true }, goals: [{ id: 'a', text: 'Finish one article', done: true, day: ago(0) }, { id: 'b', text: 'Flip five cards', done: false, day: ago(0) }, { id: 'c', text: 'Save something on agents', done: false, day: ago(0) }], streak: [0, 1, 2, 3, 4, 7, 8, 10, 11, 12, 15].map(ago) };
+  }
+  componentDidMount() {
+    this.mq = matchMedia('(prefers-reduced-motion: reduce)'); this.onMq = () => this.kick(); this.mq.addEventListener('change', this.onMq);
+    this.stage = this.root.querySelector('[data-stage]'); this.cv = this.root.querySelector('[data-room]'); this.at = document.createElement('canvas'); this.at.width = 1024; this.at.height = 704;
+    this.ro = new ResizeObserver(() => { this.dirty = true; this.kick(); }); this.ro.observe(this.stage); this.sync(); this.kick();
+    const pr = this.state.d.profile; if (!this.props.still && (this.props.scene ?? 'empty') === 'empty' && !pr.onboarded) this.lt = setTimeout(() => { if (!this.state.add && !this.state.sel) this.setState({ lens: { role: pr.role, pace: pr.pace }, today: false }); }, 1700);
+  }
+  componentWillUnmount() { clearTimeout(this.rt); clearTimeout(this.jt); clearTimeout(this.lt); cancelAnimationFrame(this.raf); this.ro && this.ro.disconnect(); this.mq && this.mq.removeEventListener('change', this.onMq); clearTimeout(this.tt); clearTimeout(this.bt); clearTimeout(this.wt); this.dead = true; }
+  componentDidUpdate(pp) {
+    const ps = this.prevS || this.state; this.prevS = this.state; pp = pp || this.props;
+    if (pp.scene !== this.props.scene || pp.mode !== this.props.mode) { const n = new Component({ ...this.props, still: true }); this.pos = this.target = n.pos; this.setState(n.state); return; }
+    const s = this.state;
+    if (s.sel && s.sel !== ps.sel) { const e = this.root.querySelector('[data-drawer]'); e && e.focus({ preventScroll: true }); }
+    if (s.add && !ps.add) { const e = this.root.querySelector('[data-url]'); e && e.focus({ preventScroll: true }); }
+    if (s.tab === 'jd' && ps.jd.inp && !s.jd.inp && !this.props.still) { const e = this.root.querySelector('.foot .act, .act'); e && e.focus({ preventScroll: true }); }
+    if (s.jd.rep && !ps.jd.rep) { const e = this.root.querySelector('[data-report]'); e && e.focus({ preventScroll: true }); }
+    if (s.lens && !ps.lens) { const e = this.root.querySelector('[data-lens]'); e && e.focus({ preventScroll: true }); }
+    if (ps.d !== s.d && !(this.props.scene && this.props.scene !== 'empty') && !this.props.still) { try { localStorage.setItem('tldr_gallery_v1', JSON.stringify(s.d)); } catch (e) {} }
+    this.sync(); this.kick();
+  }
+  initGL() {
+    this.gc = document.createElement('canvas'); const g = this.gc.getContext('webgl', { antialias: false, preserveDrawingBuffer: true }); if (!g) { this.noGL = true; return; } this.gc.addEventListener('webglcontextlost', () => { if (this.g === g) { this.g = null; this.kick(); } });
+    const sh = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); if (!g.getShaderParameter(o, g.COMPILE_STATUS)) console.error(g.getShaderInfoLog(o)); return o; };
+    const P = g.createProgram(); g.attachShader(P, sh(g.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); g.attachShader(P, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) return; g.useProgram(P);
+    g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.bindAttribLocation(P, 0, 'a'); g.vertexAttribPointer(g.getAttribLocation(P, 'a'), 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture()); [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(x => g.texParameteri(g.TEXTURE_2D, x[0], x[1]));
+    this.U = {}; 'eye H f top bot sp pos N on lit T dim art pool ay'.split(' ').forEach(n => { this.U[n] = g.getUniformLocation(P, n); });
+    this.mt = g.createTexture(); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, this.mt); [[g.TEXTURE_MIN_FILTER, g.NEAREST], [g.TEXTURE_MAG_FILTER, g.NEAREST], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(x => g.texParameteri(g.TEXTURE_2D, x[0], x[1])); g.activeTexture(g.TEXTURE0); g.uniform1i(g.getUniformLocation(P, 'mp'), 1); this.g = g; this.fresh = true;
+  }
+  list() {
+    const { d, tab, type, topic } = this.state;
+    if (tab === 'revise') return [];
+    if (tab === 'jd') {
+      if (this.state.jd.inp) return []; const c = this.check(), by = id => d.items.find(i => i.id === id), pic = i => ({ art: true, type: i.type, url: i.url, tt: i.title, pal: i.pal });
+      return [{ jd: 'over', id: c.id, blank: c.score + '%', foot: 'ready', canvas: '#f4b860', gold: true, bsize: '4em' },
+        ...c.cov.map((k, n) => { const it = k.ids.map(by).find(Boolean); return { jd: 'cov', id: c.id + 'c' + n, title: k.skill, k, it, ...(it ? pic(it) : { blank: k.skill }) }; }),
+        ...c.gaps.map((k, n) => { const it = k.drop >= 0 && d.items.find(i => i.url === D[k.drop][1]); return { jd: 'gap', id: c.id + 'g' + n, title: k.skill, k, it, ...(it ? pic(it) : { blank: k.skill, gold: k.high, glow: k.high ? .85 : .42 }) }; }),
+        { jd: 'proj', id: c.id + 'p', blank: 'Weekend project', foot: 'Build it', canvas: '#f4b860', gold: true }];
+    }
+    if (tab === 'archive') return d.items.filter(i => i.archived);
+    const live = d.items.filter(i => !i.archived), x = D[this.state.di], drop = { drop: true, id: 'drop' + this.state.di, type: x[0], url: x[1], title: x[2], topic: x[3], source: x[4], hook: x[5], pal: x[11] };
+    if (!live.length) { const b = ['youtube', 'short', 'article', 'reel', 'x'].map(t => ({ blank: LABEL[t], type: t })); b.splice(2, 0, drop); return b; }
+    return [{ blank: 'Add a link', type: 'article' }, ...(type === 'all' && topic === 'all' ? [drop] : []), ...live.filter(i => (type === 'all' || i.type === type) && (topic === 'all' || i.topic === topic))];
+  }
+  check() { const { d, jd } = this.state; return d.jd.find(c => c.id === jd.id) || d.jd[0]; }
+  jset(o) { this.setState(s => ({ jd: { ...s.jd, ...o }, fopen: false })); }
+  runJd() {
+    const { jd, d } = this.state; if (jd.busy) return; if (jd.text.trim().length < 40) return this.jset({ err: 'Paste a few lines from the job description so we can spot real gaps.' });
+    const c = gapCheck(jd.text, d.items.filter(i => !i.archived)); if (!c) return this.jset({ err: 'No AI skills found in that text. Try pasting the responsibilities.' });
+    this.jset({ busy: true, err: '' }); this.jt = setTimeout(() => { if (this.state.tab === 'jd') { this.on = 0; this.pos = this.target = 0; } this.setState(s => ({ d: { ...s.d, jd: [c, ...s.d.jd] }, jd: { ...s.jd, inp: false, busy: false, text: '', id: c.id, rep: null } })); }, 1100);
+  }
+  sheet() { const s = this.state; return s.tab === 'revise' || (s.tab === 'jd' && s.jd.inp); }
+  deck() { const s = this.state.rv.set; return this.state.d.items.filter(i => !i.archived).flatMap(i => i.cards.map((c, n) => ({ ...c, item: i, n }))).filter(c => s === 'all' || (s === 'review' ? c.status !== 'mastered' : c.status === 'mastered')); }
+  sync() {
+    const L = this.list(), n = L.length; this.L = L;
+    const m = Math.max(0, n - 1); if (this.target > m) this.target = m;
+    this.els = [...this.root.querySelectorAll('[data-piece]')]; this.els.forEach(e => { e._art = e.querySelector('[data-art]'); });
+    const { tab, rv } = this.state, dk = this.deck(), cd = dk[rv.i % (dk.length || 1)];
+    const sheet = this.sheet(), sig = tab + sheet + L.map(i => (i.id || i.blank) + (i.art ? 1 : 0) + (i.canvas || '')).join() + rv.flip + (cd ? cd.item.id : ''); if (sig === this.sig) return; this.sig = sig; this.fresh = true;
+    const x = this.at.getContext('2d'); x.clearRect(0, 0, 1024, 704);
+    if (sheet) { x.fillStyle = tab === 'jd' ? '#f3f1ec' : cd ? (rv.flip ? BACK[cd.item.pal % 6] : '#f3f1ec') : '#000'; x.fillRect(0, 0, 128, 176); }
+    L.slice(0, 32).forEach((i, k) => { const a = (k % 8) * 128, b = (k >> 3) * 176; if (i.blank) { x.fillStyle = i.canvas || '#cfccc5'; x.fillRect(a, b, 128, 176); } else x.drawImage(paint(i.type, i.url + (i.tt || i.title), i.pal).c, a, b, 128, 176); });
+  }
+  kick() { if (this.dead || this.raf) return; this.last = 0; this.raf = requestAnimationFrame(t => this.tick(t)); }
+  tick(t) {
+    this.raf = 0; if (this.dead) return; const W = this.stage.clientWidth, H = this.stage.clientHeight; if (!W || !H) return;
+    const dt = this.last ? Math.min(50, t - this.last) : 16, calm = this.mq.matches, st = this.state, jump = calm || this.snap; this.snap = false;
+    const to = (v, g, k) => jump || Math.abs(g - v) < .0006 ? g : v + (g - v) * (1 - Math.exp(-dt * k));
+    const open = !!st.sel || !!st.jd.rep, wide = W > 900, zt = open && wide ? 1.42 : 1, sf = open && wide ? -560 / 2 / W : 0;
+    if (!this.drag) this.pos = to(this.pos, this.target, .0058);
+    this.zoom = to(this.zoom, zt, .0052); this.shift = to(this.shift, sf, .0052);
+    this.on = calm ? 1 : Math.min(1, this.on + dt / 1500);
+    const live = !calm && !this.props.still; if (live) this.T += dt / 1000;
+    const busy = this.drag || Math.abs(this.pos - this.target) > .0005 || Math.abs(this.zoom - zt) > .0005 || Math.abs(this.shift - sf) > .0002 || this.on < 1;
+    this.odd = !this.odd; if (busy || this.odd || !live || this.dirty) this.draw(W, H);
+    this.dirty = false; const fo = Math.max(0, Math.min((this.L.length || 1) - 1, Math.round(this.pos))); if (fo !== st.focus) this.setState({ focus: fo });
+    if (busy || live) { this.last = t; this.raf = requestAnimationFrame(x => this.tick(x)); }
+  }
+  draw(W, H) {
+    const st = this.state, f0 = Math.max(.72 * W, .9 * H), K = FAR / f0, f = f0 * this.zoom, cx = W * (.5 + this.shift), ey = H * .44, rev = this.sheet();
+    const ph = .285 * H * K, pw = ph * .75, sp = pw * 1.62 / R, ay = .045 * H * K; this.step = pw * 1.62 / K;
+    this.stage.style.perspective = f + 'px'; this.stage.style.perspectiveOrigin = cx + 'px ' + ey + 'px';
+    const eye = this.stage.querySelector('[data-eye]'); eye.style.left = cx + 'px'; eye.style.top = ey + 'px'; eye.style.transform = 'translateZ(' + f + 'px)';
+    (this.els || []).forEach((e, i) => {
+      const a = (i - this.pos) * sp, off = Math.abs(a) > 1.35; e.style.visibility = off ? 'hidden' : 'visible'; if (off) return;
+      const q = 984, w = pw / K, h = ph / K; e.style.width = w + 'px'; e.style.left = -w / 2 + 'px'; e.style.top = -h / 2 + 'px'; e.style.transformOrigin = '50% ' + h / 2 + 'px'; e.style.fontSize = '13.5px'; if (e._art) e._art.style.height = h + 'px';
+      e.style.transform = 'translate3d(' + q * Math.sin(a) + 'px,' + -ay + 'px,' + -(q * Math.cos(a) + C) + 'px) rotateY(' + -a + 'rad) scale(' + K + ')'; e.style.opacity = Math.max(0, Math.min(1, (this.on * 2.4 - Math.abs(i - this.pos) * .28) * 1.2));
+    });
+    if (!this.g && !this.noGL) this.initGL(); const g = this.g; if (!g) return;
+    if (this.fresh) { this.fresh = false; g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, this.at); const m = new Uint8Array(1024).fill(255); for (let i = 0; i < 256; i++) { const o = rev ? null : this.L[i]; m[i * 4] = o && o.glow != null ? o.glow * 255 : 255; m[i * 4 + 1] = o && (o.drop || o.gold) ? 255 : 0; } g.activeTexture(g.TEXTURE1); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, 256, 1, 0, g.RGBA, g.UNSIGNED_BYTE, m); g.activeTexture(g.TEXTURE0); }
+    const r = Math.min(devicePixelRatio || 1, 1.5), w = Math.round(W * r), h = Math.round(H * r); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; } if (this.gc.width !== w || this.gc.height !== h) { this.gc.width = w; this.gc.height = h; g.viewport(0, 0, w, h); }
+    const u = this.U, one = (k, v) => g.uniform1f(u[k], v), cw = Math.min(600, W * .86) * K, chh = Math.max(270, .4 * H) * K, has = st.tab === 'jd' || this.deck().length;
+    g.uniform2f(u.eye, cx * r, ey * r); one('H', h); one('f', f * r); one('top', .325 * H * K); one('bot', .275 * H * K); one('on', this.on); one('lit', st.d.theme === 'light' ? 1 : 0); one('T', this.T);
+    one('sp', rev ? 2 : sp); one('pos', rev ? 0 : this.pos); one('N', rev ? 1 : this.L.length); one('dim', rev ? .72 : st.tab === 'archive' ? .62 : 1); one('ay', rev ? 0 : ay);
+    g.uniform2f(u.art, rev ? (has ? cw : 1) : pw, rev ? (has ? chh : 1) : ph); g.uniform2f(u.pool, rev ? cw * .78 : ph * .60, rev ? chh * .82 : ph * .84);
+    g.drawArrays(g.TRIANGLES, 0, 3); this.cv.getContext('2d').drawImage(this.gc, 0, 0);
+    if (this.props.still) { clearTimeout(this.rt); this.rt = setTimeout(() => { const q = this.g; this.g = null; if (q) { const e = q.getExtension('WEBGL_lose_context'); e && e.loseContext(); } }, 900); }
+  }
+  go(i) { this.target = Math.max(0, Math.min(this.L.length - 1, i)); this.kick(); }
+  upd(fn, extra) { this.setState(s => ({ d: fn(s.d), ...(extra || {}) })); }
+  say(m, prev) { this.prevD = prev; this.setState({ toast: m }); clearTimeout(this.tt); this.tt = setTimeout(() => this.setState({ toast: '' }), 5000); }
+  lit(d) { const k = ago(0); return d.streak.includes(k) ? d : { ...d, streak: [...d.streak, k] }; }
+  tabTo(tab) { this.on = 0; this.setState({ tab, jd: { ...this.state.jd, inp: !this.state.d.jd.length || this.state.jd.busy, rep: null }, sel: null, fopen: false, today: false, rv: { ...this.state.rv, i: 0, flip: false } }); const n = tab === 'archive' || tab === 'jd' ? 0 : 1; this.pos = this.target = tab === 'library' && !this.state.d.items.some(i => !i.archived) ? 2 : n; }
+  hang(it) { this.setState(s => ({ d: { ...s.d, items: [it, ...s.d.items] }, add: false, f: this.F0, tab: 'library', type: 'all', topic: 'all', sel: it.id, db: false })); this.target = 2; }
+  breakGap(k) { if (this.state.db) return; this.setState({ db: true }); this.bt = setTimeout(() => { const it = mkDrop(D[k], this.state.d.profile); this.setState(s => ({ d: { ...s.d, items: [it, ...s.d.items] }, db: false, sel: s.tab === 'jd' ? it.id : s.sel })); }, 900); }
+  breakDrop() { if (this.state.db) return; this.setState({ db: true }); this.bt = setTimeout(() => this.hang(mkDrop(D[this.state.di], this.state.d.profile)), 900); }
+  submit(e) {
+    e.preventDefault(); const f = this.state.f, url = f.url.trim(), fail = err => this.setState({ f: { ...f, err } });
+    if (f.busy) return; if (!/^https?:\/\/[^\s.]+\.\S+/.test(url)) return fail('Paste a full link, starting with https://');
+    const s = S.findIndex(x => x[1] === url), pal = s >= 0 ? S[s][10] : this.state.d.items.length % 6;
+    if (s < 0 && !f.need) return this.setState({ f: { ...f, need: true, err: '' } });
+    const parts = f.raw.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || []; const sen = parts.map(x => x.trim()).filter(x => x.length > 2);
+    if (s < 0 && !sen.length) return fail('Paste some text so there is something to break down.');
+    let it; if (s >= 0) it = mk(S[s], s); else {
+      let slug = ''; try { slug = decodeURIComponent(new URL(url).pathname.split('/').filter(Boolean).pop() || '').replace(/\.\w+$/, '').replace(/[-_]+/g, ' '); } catch (x) {}
+      const type = kind(url), title = /[a-z]{3,}\s/i.test(slug) ? slug[0].toUpperCase() + slug.slice(1) : LABEL[type] + ' from ' + dom(url), b = sen.slice(1).sort((x, y) => y.length - x.length).slice(0, PACE[this.state.d.profile.pace][3]);
+      it = { type, url, domain: dom(url), title, topic: 'General', time: Math.max(1, Math.round(f.raw.split(/\s+/).length / 200)) + ' min', tldr: sen[0], bullets: b.length ? b : [sen[0]], analogy: '', whyItMatters: '', cards: [{ question: 'What is the main idea here?', answer: sen[0], status: 'new' }], pal, completed: false, archived: false };
+    }
+    it.id = 'i' + Date.now(); if (f.title.trim()) it.title = f.title.trim(); if (f.topic.trim()) it.topic = f.topic.trim();
+    this.setState({ f: { ...f, busy: true, err: '' } }); this.bt = setTimeout(() => this.hang(it), 900);
+  }
+  renderVals() {
+    const s = this.state, d = s.d, L = this.list(), live = d.items.filter(i => !i.archived), light = d.theme === 'light', fo = L[s.focus], put = f => this.setState({ f: { ...s.f, ...f } });
+    const sel = d.items.find(i => i.id === s.sel), dk = this.deck(), ci = dk.length ? s.rv.i % dk.length : 0, cd = dk[ci], rev = s.tab === 'revise', arch = s.tab === 'archive', td = ago(0);
+    const setD = new Set(d.streak); let n = 0, o = setD.has(td) ? 0 : 1; while (setD.has(ago(o))) { n++; o++; }
+    const chip = on => ({ on, bg: on ? 'var(--btn)' : 'var(--fill)', fg: on ? 'var(--btnink)' : 'var(--ink)' }), pri = { bg: 'var(--btn)', fg: 'var(--btnink)' }, sec = { bg: 'var(--panel)', fg: 'var(--ink)' };
+    const openAdd = t => this.setState({ add: true, today: false, fopen: false, sel: null, hint: t, f: this.F0 });
+    const show = (it, i) => { this.go(i); this.setState({ sel: it.id, today: false, fopen: false, flips: {} }); };
+    let eyebrow = '', heading = '', actions = [];
+    const pr = d.profile, saved = fo && fo.drop && d.items.find(i => i.url === fo.url), jd = s.tab === 'jd', sheet = this.sheet(), ck = jd && !sheet ? this.check() : null, isDrop = !rev && !arch && !jd && !!(fo && fo.drop), its = L.filter(i => i.id && !i.drop && i.jd !== 'over' && i.jd !== 'proj');
+    const openSaved = it => { const k = L.findIndex(i => i.id === it.id); if (k >= 0) show(it, k); else this.setState({ sel: it.id, today: false, fopen: false, flips: {} }); };
+    const openLens = () => this.setState({ lens: { role: pr.role, pace: pr.pace }, today: false, add: false, sel: null, fopen: false }), ln = s.lens, la = ln && ROLE[ln.role];
+    const opt = on => ({ on, bg: on ? 'var(--btn)' : 'var(--fill)', fg: on ? 'var(--btnink)' : 'var(--ink)' });
+    let hook = isDrop ? fo.hook : '', gold = isDrop, guide = '';
+    if (jd && sheet) { heading = 'Find out what to learn next'; hook = 'See what you know, what’s missing and one project to prove it.'; actions = [{ label: s.jd.busy ? 'Spotting gaps…' : 'Run gap check', off: s.jd.busy, go: () => this.runJd(), ...pri }, { label: 'Try a sample', off: s.jd.busy, go: () => this.jset({ text: JD, err: '' }), ...sec }]; }
+    else if (jd && fo) {
+      const k = fo.k;
+      if (fo.jd === 'over') { gold = true; eyebrow = 'JD Check'; heading = ck.role; hook = ck.summary; actions = [{ label: 'See full report', go: () => this.jset({ rep: 'all' }), ...pri }, { label: 'New check', go: () => this.jset({ inp: true }), ...sec }]; }
+      else if (fo.jd === 'proj') { gold = true; eyebrow = 'Weekend proof project'; heading = ck.pj[0]; hook = ck.pj[1]; actions = [{ label: 'See the steps', go: () => this.jset({ rep: 'proj' }), ...pri }]; }
+      else if (fo.jd === 'cov') { eyebrow = 'Already in your library'; heading = k.skill; hook = k.note; if (fo.it) actions = [{ label: 'Open digest', go: () => openSaved(fo.it), ...pri }]; }
+      else { gold = k.high && !fo.it; eyebrow = fo.it ? 'Now in your library' : k.high ? 'Learn next, high priority' : 'Learn next'; heading = k.skill; hook = k.why; guide = 'https://www.google.com/search?q=' + encodeURIComponent(k.q); if (fo.it) actions = [{ label: 'Open digest', go: () => openSaved(fo.it), ...pri }]; else if (k.drop >= 0) actions = [{ label: s.db ? 'Breaking it down…' : 'Break it down', off: s.db, go: () => this.breakGap(k.drop), ...pri }]; }
+    }
+    else if (rev) {
+      eyebrow = cd ? 'Card ' + (ci + 1) + ' of ' + dk.length : 'Revise'; heading = cd ? cd.item.title : s.rv.set === 'mastered' ? 'Nothing mastered yet' : live.length ? 'All caught up' : 'No flip-cards yet';
+      const rate = st => () => { this.upd(x => this.lit({ ...x, items: x.items.map(i => i.id === cd.item.id ? { ...i, cards: i.cards.map((c, k) => k === cd.n ? { ...c, status: st } : c) } : i) }), { rv: { ...s.rv, flip: false, i: st === 'mastered' && s.rv.set === 'review' ? ci : ci + 1 } }); };
+      actions = cd ? [{ label: 'Still shaky', go: rate('review'), ...sec }, { label: 'Got it', go: rate('mastered'), ...pri }] : live.length ? [] : [{ label: 'Add a link', go: () => openAdd(), ...pri }];
+    } else if (arch) { eyebrow = L.length ? 'Archived' : 'Archive'; heading = fo ? fo.title : 'Nothing archived yet'; if (fo) actions = [{ label: 'Restore', go: () => { this.say('Restored', d); this.upd(x => ({ ...x, items: x.items.map(i => i.id === fo.id ? { ...i, archived: false } : i) })); }, ...sec }, { label: 'Open breakdown', go: () => show(fo, s.focus), ...pri }]; }
+    else if (isDrop) { eyebrow = 'Today’s 5-min drop, from ' + fo.source; heading = fo.title; actions = [saved ? { label: 'Open digest', go: () => openSaved(saved), ...pri } : { label: s.db ? 'Breaking it down…' : 'Break it down', off: s.db, go: () => this.breakDrop(), ...pri }]; }
+    else if (!live.length) { eyebrow = 'Your walls are empty'; heading = 'Learn AI, minus the fluff'; actions = [{ label: 'Hang your first link', go: () => openAdd(), ...pri }]; }
+    else if (fo && fo.id) { eyebrow = [LABEL[fo.type], fo.time, fo.topic].join(', '); heading = fo.title; actions = [{ label: 'Open breakdown', go: () => show(fo, s.focus), ...pri }]; }
+    else { eyebrow = L.length > 1 ? 'Room for one more' : 'Nothing matches that filter'; heading = 'Add a link'; actions = [{ label: 'Add a link', go: () => openAdd(), ...pri }]; }
+    const m0 = new Date(); m0.setDate(1); m0.setMonth(m0.getMonth() + s.month); const days = 'SMTWTFS'.split('').map(x => ({ n: x, fg: 'var(--mute)', bg: 'none', ring: 'none', w: 400 }));
+    for (let i = 0; i < m0.getDay(); i++) days.push({ n: '', bg: 'none', fg: 'inherit', ring: 'none', w: 400 });
+    for (let i = 1, c = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(); i <= c; i++) { const k = key(new Date(m0.getFullYear(), m0.getMonth(), i)), l = setD.has(k); days.push({ n: i, aria: i + (l ? ', learned' : ''), bg: l ? 'var(--acc)' : 'none', fg: l ? 'var(--accink)' : 'var(--ink)', ring: k === td ? '0 0 0 2px var(--panel), 0 0 0 4px var(--acc)' : 'none', w: l || k === td ? 600 : 400 }); }
+    const gs = d.goals.filter(g => g.day === td), topics = [...new Set(live.map(i => i.topic))], url = s.f.url.trim(), ok = /^https?:\/\/[^\s.]+\.\S+/.test(url), si = S.findIndex(x => x[1] === url);
+    return {
+      rootRef: this.rootRef, theme: d.theme, room: light ? '#d5d6d8' : '#0b0d13', cursor: sheet || L.length < 2 ? 'default' : 'grab',
+      onKey: e => { if (e.key === 'Escape') this.setState({ sel: null, add: false, today: false, fopen: false, lens: null, jd: { ...s.jd, rep: null } }); else if (!s.add && !s.lens && !s.jd.rep && !s.sel && !/INPUT|TEXTAREA/.test(e.target.tagName) && /^Arrow(Left|Right)$/.test(e.key)) this.go(this.target + (e.key === 'ArrowRight' ? 1 : -1)); },
+      down: e => { if (sheet || s.sel || s.jd.rep || L.length < 2) return; this.drag = { x: e.clientX, p: this.pos, v: 0, l: e.clientX }; this.moved = 0; this.kick(); },
+      move: e => { const g = this.drag; if (!g) return; const x = e.clientX - g.x; this.moved = Math.max(this.moved, Math.abs(x)); g.v = g.v * .6 + (e.clientX - g.l) * .4; g.l = e.clientX; this.pos = Math.max(-.4, Math.min(L.length - .6, g.p - x / this.step)); },
+      up: () => { const g = this.drag; if (!g) return; this.drag = null; if (this.moved > 6) this.go(Math.round(this.pos - g.v * 5 / this.step)); this.kick(); },
+      wheel: e => { if (sheet || s.sel || s.jd.rep || L.length < 2) return; const v = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; this.target = Math.max(0, Math.min(L.length - 1, this.target + v * .0035)); clearTimeout(this.wt); this.wt = setTimeout(() => this.go(Math.round(this.target)), 160); this.kick(); },
+      pieces: L.map((i, k) => ({ plus: !i.foot && (i.jd !== 'gap' || i.k.drop >= 0), foot: i.foot || '', canvas: i.canvas || '#cfccc5', bsize: i.bsize || '1.75em', art: i.blank ? '' : paint(i.type, i.url + (i.tt || i.title), i.pal).src, blank: i.blank || '', title: i.drop ? 'Today’s 5-min drop' : i.title, tag: i.drop ? '#f4b860' : '#f3f1ec', subInk: i.drop ? '#3d2a08' : '#55565c', sub: i.jd ? 'In your library' : i.drop ? i.source : i.completed ? 'Learned' : LABEL[i.type], aria: i.jd ? { over: 'Readiness: ' + i.blank, cov: 'Covered: ' + i.title, gap: (i.it ? 'Now covered: ' : 'Gap: ') + i.title, proj: 'Weekend project' }[i.jd] : i.blank ? (i.blank === 'Add a link' ? i.blank : 'Add: ' + i.blank) : (i.drop ? 'Today’s drop: ' : 'Open ') + i.title, open: () => { if (this.moved > 6) { this.moved = 0; return; } if (i.jd) { if (s.focus !== k) this.go(k); else if (i.jd === 'over') this.jset({ rep: 'all' }); else if (i.jd === 'proj') this.jset({ rep: 'proj' }); else if (i.it) openSaved(i.it); else if (i.jd === 'gap' && i.k.drop >= 0) this.breakGap(i.k.drop); return; } if (i.blank) openAdd(i.type); else if (i.drop) { const it = d.items.find(y => y.url === i.url); if (s.focus !== k) this.go(k); else if (it) openSaved(it); else this.breakDrop(); } else show(i, k); } })),
+      isRevise: rev, card: cd ? { question: cd.question, answer: cd.answer, topic: cd.item.topic, back: BACK[cd.item.pal % 6], turn: s.rv.flip ? 'rotateY(180deg)' : 'rotateY(0deg)', aria: s.rv.flip ? 'Answer: ' + cd.answer : 'Question: ' + cd.question } : null, flip: () => this.setState({ rv: { ...s.rv, flip: !s.rv.flip } }),
+      goLibrary: () => this.tabTo('library'), tabs: [['library', 'Library'], ['revise', 'Revise'], ['jd', 'JD Check'], ['archive', 'Archive']].map(([id, label]) => ({ label, go: () => this.tabTo(id), current: s.tab === id ? 'page' : undefined, bg: s.tab === id ? 'var(--btn)' : 'transparent', fg: s.tab === id ? 'var(--btnink)' : 'var(--ink)' })),
+      toggleToday: () => this.setState({ today: !s.today, sel: null, fopen: false }), todayOpen: s.today, lamp: n ? 'var(--acc)' : 'var(--mute)', streakN: n, streakWord: 'day streak', streakTitle: n ? n + '-day streak' : 'Start a streak',
+      toggleTheme: () => this.upd(x => ({ ...x, theme: light ? 'dark' : 'light' })), themeLabel: light ? 'Switch to dark mode' : 'Switch to light mode', openAdd: () => openAdd(),
+      showFoot: !sel && !s.jd.rep, eyebrow, heading, h1Size: rev ? '26px' : isDrop || jd ? '36px' : '44px', eyeInk: gold ? 'var(--acc)' : 'var(--ink)', hook, guideUrl: guide, dropUrl: isDrop ? fo.url : '', dropBusy: s.db, eyeFor: isDrop ? ', for ' + ROLE[pr.role][3] : '', nextDrop: () => this.setState({ di: (s.di + 1) % D.length }), actions, counter: !rev && its.includes(fo) ? (its.indexOf(fo) + 1) + ' of ' + its.length : '', canWalk: !sheet && L.length > 1, atStart: s.focus <= 0, atEnd: s.focus >= L.length - 1, prev: () => this.go(Math.round(this.target) - 1), next: () => this.go(Math.round(this.target) + 1),
+      canFilter: jd ? d.jd.length > 0 : rev ? live.length > 0 : !arch && live.length > 1, filterOpen: s.fopen, toggleFilter: () => this.setState({ fopen: !s.fopen, today: false }), filterLabel: jd ? 'Saved checks' : rev ? { all: 'All cards', review: 'To review', mastered: 'Mastered' }[s.rv.set] : [s.type !== 'all' && LABEL[s.type], s.topic !== 'all' && s.topic].filter(Boolean).join(', ') || 'Filter',
+      filterGroups: jd ? [{ label: 'Saved checks', opts: [...d.jd.map(c => ({ label: c.role + ', ' + c.score + '%', ...chip(!s.jd.inp && c === ck), pick: () => { this.on = 0; this.pos = this.target = 0; this.jset({ id: c.id, inp: false }); } })), { label: 'New check', ...chip(s.jd.inp), pick: () => this.jset({ inp: true }) }] }] : rev ? [{ label: 'Cards', opts: [['review', 'To review'], ['mastered', 'Mastered'], ['all', 'All']].map(([id, label]) => ({ label, ...chip(s.rv.set === id), pick: () => this.setState({ rv: { i: 0, flip: false, set: id }, fopen: false }) })) }] : [{ label: 'Type', opts: [['all', 'All'], ['article', 'Articles'], ['youtube', 'Videos'], ['short', 'Shorts'], ['reel', 'Reels'], ['x', 'X posts']].map(([id, label]) => ({ label, ...chip(s.type === id), pick: () => { this.target = 1; this.setState({ type: id }); } })) }, { label: 'Topic', opts: ['all', ...topics].map(t => ({ label: t === 'all' ? 'All' : t, ...chip(s.topic === t), pick: () => { this.target = 1; this.setState({ topic: t }); } })) }],
+      month: m0.toLocaleString('en-US', { month: 'long', year: 'numeric' }), monthPrev: () => this.setState({ month: s.month - 1 }), monthNext: () => this.setState({ month: s.month + 1 }), days,
+      goals: gs.map(g => ({ ...g, fg: g.done ? 'var(--mute)' : 'var(--ink)', fill: g.done ? 'var(--acc)' : 'none', stroke: g.done ? 'var(--acc)' : 'var(--mute)', tick: g.done ? 'M7.5 12.5l3 3 6-7' : 'M0 0', line: g.done ? 'line-through' : 'none', delLabel: 'Remove ' + g.text, toggle: () => this.upd(x => ({ ...x, goals: x.goals.map(y => y.id === g.id ? { ...y, done: !y.done } : y) })), del: () => this.upd(x => ({ ...x, goals: x.goals.filter(y => y.id !== g.id) })) })), noGoals: !gs.length, goalCount: gs.length ? gs.filter(g => g.done).length + ' of ' + gs.length : '',
+      goalText: s.goal, setGoal: e => this.setState({ goal: e.target.value }), addGoal: e => { e.preventDefault(); const t = s.goal.trim(); if (t) this.upd(x => ({ ...x, goals: [...x.goals, { id: 'g' + Date.now(), text: t, done: false, day: td }] }), { goal: '' }); },
+      item: sel ? { ...sel, whyTitle: sel.tailoredFor ? 'Why it matters for ' + ROLE[sel.tailoredFor][3] : 'Why it matters', openLabel: 'Open on ' + sel.domain, meta: [LABEL[sel.type], sel.time, sel.topic].join(', '), back: BACK[sel.pal % 6], cards: sel.cards.map((c, k) => ({ ...c, turn: s.flips[k] ? 'rotateX(180deg) rotateZ(180deg)' : 'none', aria: s.flips[k] ? 'Answer: ' + c.answer : 'Question: ' + c.question, flip: () => this.setState({ flips: { ...s.flips, [k]: !s.flips[k] } }) })), learnLabel: sel.completed ? 'Learned' : 'Mark as learned', lbg: sel.completed ? 'var(--acc)' : 'var(--btn)', lfg: sel.completed ? 'var(--accink)' : 'var(--btnink)', archLabel: sel.archived ? 'Restore' : 'Archive' } : null,
+      closeItem: () => this.setState({ sel: null }), learn: () => this.upd(x => { const y = { ...x, items: x.items.map(i => i.id === sel.id ? { ...i, completed: !i.completed } : i) }; return sel.completed ? y : this.lit(y); }),
+      archive: () => { this.say(sel.archived ? 'Restored' : 'Archived', d); this.upd(x => ({ ...x, items: x.items.map(i => i.id === sel.id ? { ...i, archived: !i.archived } : i) }), { sel: null }); }, remove: () => { this.say('Deleted', d); this.upd(x => ({ ...x, items: x.items.filter(i => i.id !== sel.id) }), { sel: null }); },
+      jdIn: jd && sheet, jdText: s.jd.text, setJd: e => this.setState({ jd: { ...s.jd, text: e.target.value, err: '' } }), jdNote: s.jd.err || 'Checked against ' + live.length + ' saved ' + (live.length === 1 ? 'digest' : 'digests') + ', for ' + ROLE[pr.role][3], jdNoteInk: s.jd.err ? '#a3261a' : '#55565c',
+      rep: ck && s.jd.rep ? { all: s.jd.rep === 'all', meta: s.jd.rep === 'all' ? 'JD Check, ' + ck.score + '% ready' : ck.role, role: ck.role, summary: ck.summary, hasGaps: ck.gaps.length > 0, noCov: !ck.cov.length, title: ck.pj[0], pitch: ck.pj[1], steps: ck.pj[2].map((text, i) => ({ n: i + 1, text })),
+        gaps: ck.gaps.map((k, i) => { const has = k.drop >= 0 && d.items.some(y => y.url === D[k.drop][1]); return { skill: k.skill, tag: has ? 'Now in library' : k.high ? 'High priority' : 'Medium', ink: k.high && !has ? 'var(--acc)' : 'var(--mute)', go: () => { this.jset({ rep: null }); this.go(1 + ck.cov.length + i); } }; }),
+        cov: ck.cov.map((k, i) => ({ skill: k.skill, tag: 'Covered', ink: 'var(--mute)', go: () => { this.jset({ rep: null }); this.go(1 + i); } })),
+        close: () => this.jset({ rep: null }), again: () => this.jset({ rep: null, inp: true }), del: () => { this.say('Check deleted', d); this.pos = this.target = 0; const left = d.jd.filter(c => c !== ck); this.setState({ d: { ...d, jd: left }, jd: { ...s.jd, rep: null, id: left.length ? left[0].id : null, inp: !left.length } }); } } : null,
+      openLens, lensShort: ROLE[pr.role][1] + ', ' + PACE[pr.pace][0], lensAria: 'Change your lens: ' + ROLE[pr.role][1] + ', ' + PACE[pr.pace][4], lensLong: 'Tailored for ' + ROLE[pr.role][3] + ', ' + PACE[pr.pace][4], addLine: 'YouTube videos, Shorts, articles, Reels and X posts, tailored for ' + ROLE[pr.role][3] + ' as a ' + PACE[pr.pace][4] + '.',
+      lens: ln ? { art: paint(la[4], ln.role + ln.pace, la[5]).src, close: () => this.setState({ lens: null }), skip: () => this.upd(x => ({ ...x, profile: { ...x.profile, onboarded: true } }), { lens: null }), save: () => this.upd(x => ({ ...x, profile: { ...ln, onboarded: true } }), { lens: null }),
+        roles: Object.keys(ROLE).map(k => ({ ...opt(ln.role === k), label: ROLE[k][0], pick: () => this.setState({ lens: { ...ln, role: k } }) })), paces: Object.keys(PACE).map(k => ({ ...opt(ln.pace === k), label: PACE[k][0], pick: () => this.setState({ lens: { ...ln, pace: k } }) })) } : null,
+      toast: s.toast, undo: () => this.setState({ d: this.prevD, toast: '', jd: { ...s.jd, inp: s.jd.inp && this.prevD.jd.length <= d.jd.length } }),
+      adding: s.add, closeAdd: () => { clearTimeout(this.bt); this.setState({ add: false, f: this.F0 }); }, f: s.f, detected: ok ? LABEL[kind(url)] : '', urlHint: HINT[s.hint] || 'https://', setUrl: e => put({ url: e.target.value, need: false, err: '' }), setRaw: e => put({ raw: e.target.value, err: '' }), setTopic: e => put({ topic: e.target.value }), setTitle: e => put({ title: e.target.value }),
+      preview: ok ? paint(kind(url), si >= 0 ? url + S[si][2] : url, si >= 0 ? S[si][10] : d.items.length % 6).src : '', noPreview: !ok, samples: [0, 1, 2, 3, 4].map(i => ({ label: LABEL[S[i][0]], pick: () => put({ url: S[i][1], need: false, err: '' }) })), submit: e => this.submit(e), submitLabel: s.f.busy ? 'Breaking it down…' : 'Break it down'
+    };
+  }
+}
+</script>
+</body>
+</html>
