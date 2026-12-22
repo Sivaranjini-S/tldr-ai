@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type {
   AppData,
+  JdGapResult,
   LearningItem,
   ResourceType,
   SummarizeResponse,
@@ -36,6 +37,7 @@ import { ReviseView } from "./ReviseView";
 import { ResourceBadge } from "./ResourceBadge";
 import { DailyDropCard } from "./DailyDropCard";
 import { GoalOnboardingModal } from "./GoalOnboardingModal";
+import { JdGapView } from "./JdGapView";
 
 export function TldrApp() {
   const [hydrated, setHydrated] = useState(false);
@@ -47,6 +49,7 @@ export function TldrApp() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [dropIndex, setDropIndex] = useState(0);
   const [dropLoading, setDropLoading] = useState(false);
+  const [dropLoadingId, setDropLoadingId] = useState<string | null>(null);
   const [dropError, setDropError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [systemDark, setSystemDark] = useState(false);
@@ -243,6 +246,7 @@ export function TldrApp() {
   async function handleBreakDownDrop(drop: DailyDrop) {
     setDropError("");
     setDropLoading(true);
+    setDropLoadingId(drop.id);
     try {
       const res = await fetch("/api/summarize", {
         method: "POST",
@@ -283,7 +287,22 @@ export function TldrApp() {
       setDropError("Network error. Make sure your local server is running.");
     } finally {
       setDropLoading(false);
+      setDropLoadingId(null);
     }
+  }
+
+  function handleSaveJdCheck(result: JdGapResult) {
+    setData((prev) => ({
+      ...prev,
+      jdChecks: [result, ...(prev.jdChecks ?? [])],
+    }));
+  }
+
+  function handleDeleteJdCheck(id: string) {
+    setData((prev) => ({
+      ...prev,
+      jdChecks: (prev.jdChecks ?? []).filter((c) => c.id !== id),
+    }));
   }
 
   function handleImport(file: File) {
@@ -298,11 +317,14 @@ export function TldrApp() {
           streakDates: Array.isArray(parsed.streakDates) ? parsed.streakDates : [],
           theme:
             parsed.theme === "light" ||
-            parsed.theme === "dark" ||
-            parsed.theme === "system"
+              parsed.theme === "dark" ||
+              parsed.theme === "system"
               ? parsed.theme
               : data.theme,
           profile: parsed.profile ?? data.profile,
+          jdChecks: Array.isArray(parsed.jdChecks)
+            ? parsed.jdChecks
+            : (data.jdChecks ?? []),
         });
       } catch {
         // Ignore invalid backup files silently
@@ -336,6 +358,17 @@ export function TldrApp() {
         <div className="min-w-0 flex-1">
           {activeTab === "revise" ? (
             <ReviseView items={activeItems} onRateCard={handleRateCard} />
+          ) : activeTab === "jd" ? (
+            <JdGapView
+              items={activeItems}
+              checks={data.jdChecks ?? []}
+              profile={data.profile}
+              dropLoadingId={dropLoadingId}
+              onSaveCheck={handleSaveJdCheck}
+              onDeleteCheck={handleDeleteJdCheck}
+              onOpenVaultItem={(id) => setSelectedId(id)}
+              onBreakDownDrop={handleBreakDownDrop}
+            />
           ) : activeTab === "archive" ? (
             <section>
               <div className="mb-6">
@@ -456,11 +489,10 @@ export function TldrApp() {
                         <button
                           key={f.id}
                           onClick={() => setTypeFilter(f.id)}
-                          className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
-                            typeFilter === f.id
+                          className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors cursor-pointer ${typeFilter === f.id
                               ? "bg-[var(--text)] text-[var(--bg)]"
                               : "border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text)]"
-                          }`}
+                            }`}
                         >
                           {f.label}
                         </button>
@@ -473,11 +505,10 @@ export function TldrApp() {
                     <div className="mb-4 flex flex-wrap items-center gap-1.5">
                       <button
                         onClick={() => setTopicFilter("all")}
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${
-                          topicFilter === "all"
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${topicFilter === "all"
                             ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                             : "text-[var(--text-secondary)] hover:text-[var(--text)]"
-                        }`}
+                          }`}
                       >
                         All topics
                       </button>
@@ -485,11 +516,10 @@ export function TldrApp() {
                         <button
                           key={t}
                           onClick={() => setTopicFilter(t)}
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${
-                            topicFilter === t
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium cursor-pointer ${topicFilter === t
                               ? "bg-[var(--accent-soft)] text-[var(--accent)]"
                               : "text-[var(--text-secondary)] hover:text-[var(--text)]"
-                          }`}
+                            }`}
                         >
                           {t}
                         </button>

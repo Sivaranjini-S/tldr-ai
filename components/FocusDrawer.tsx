@@ -221,11 +221,10 @@ export function FocusDrawer({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface)] px-6 py-4">
           <button
             onClick={() => onToggleComplete(item.id)}
-            className={`flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium transition-all cursor-pointer ${
-              item.completed
+            className={`flex h-10 items-center gap-2 rounded-full px-5 text-[13px] font-medium transition-all cursor-pointer ${item.completed
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                 : "bg-[var(--text)] text-[var(--bg)] hover:opacity-90"
-            }`}
+              }`}
           >
             {item.completed ? (
               <>

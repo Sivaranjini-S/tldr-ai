@@ -349,14 +349,14 @@ ${trimmedSource}`;
 
     const flashcards = Array.isArray(parsed.flashcards)
       ? parsed.flashcards
-          .filter((c) => c && typeof c.question === "string" && typeof c.answer === "string")
-          .slice(0, 3)
-          .map((c, idx) => ({
-            id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-            question: c.question.trim(),
-            answer: c.answer.trim(),
-            status: "new" as const,
-          }))
+        .filter((c) => c && typeof c.question === "string" && typeof c.answer === "string")
+        .slice(0, 3)
+        .map((c, idx) => ({
+          id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          question: c.question.trim(),
+          answer: c.answer.trim(),
+          status: "new" as const,
+        }))
       : [];
 
     const bullets = Array.isArray(parsed.bullets)

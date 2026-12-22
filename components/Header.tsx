@@ -12,10 +12,11 @@ import {
   Upload,
   MoreHorizontal,
   Compass,
+  Target,
 } from "lucide-react";
 import { ROLE_META, PACE_META, type UserProfile } from "@/lib/types";
 
-export type NavTab = "library" | "revise" | "archive";
+export type NavTab = "library" | "revise" | "jd" | "archive";
 
 interface HeaderProps {
   activeTab: NavTab;
@@ -48,6 +49,7 @@ export function Header({
   const navItems: Array<{ id: NavTab; label: string; icon: typeof BookOpen; badge?: number }> = [
     { id: "library", label: "Library", icon: BookOpen },
     { id: "revise", label: "Revise", icon: Layers, badge: reviewCount || undefined },
+    { id: "jd", label: "JD Check", icon: Target },
     { id: "archive", label: "Archive", icon: Archive },
   ];
 

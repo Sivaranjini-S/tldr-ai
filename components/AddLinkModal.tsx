@@ -85,7 +85,7 @@ export function AddLinkModal({
         setNeedsFallback(true);
         setFallbackReason(
           data.reason ||
-            "Couldn't read that link automatically. Paste the text below and we'll break it down."
+          "Couldn't read that link automatically. Paste the text below and we'll break it down."
         );
         if (data.suggestedTitle && !customTitle) {
           setCustomTitle(data.suggestedTitle);

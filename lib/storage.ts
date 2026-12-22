@@ -12,6 +12,7 @@ export const EMPTY_DATA: AppData = {
     pace: "5m",
     onboarded: false,
   },
+  jdChecks: [],
 };
 
 export function loadAppData(): AppData {
@@ -48,6 +49,7 @@ export function loadAppData(): AppData {
         pace,
         onboarded: Boolean(rawProfile?.onboarded),
       },
+      jdChecks: Array.isArray(parsed.jdChecks) ? parsed.jdChecks : [],
     };
   } catch {
     return EMPTY_DATA;

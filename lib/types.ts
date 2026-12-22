@@ -43,12 +43,44 @@ export interface GoalItem {
   dateKey: string; // YYYY-MM-DD
 }
 
+export interface JdCoveredSkill {
+  skill: string;
+  matchedItemIds: string[];
+  note: string;
+}
+
+export interface JdGapSkill {
+  skill: string;
+  priority: "high" | "medium";
+  whyNeeded: string;
+  suggestedTopic: string;
+  matchedDropId?: string;
+  searchQuery: string;
+}
+
+export interface JdGapResult {
+  id: string;
+  roleTitle: string;
+  jdSnippet: string;
+  readinessScore: number;
+  summary: string;
+  covered: JdCoveredSkill[];
+  gaps: JdGapSkill[];
+  projectIdea: {
+    title: string;
+    pitch: string;
+    steps: string[];
+  };
+  createdAt: string;
+}
+
 export interface AppData {
   items: LearningItem[];
   goals: GoalItem[];
   streakDates: string[]; // YYYY-MM-DD
   theme: "light" | "dark" | "system";
   profile: UserProfile;
+  jdChecks?: JdGapResult[];
 }
 
 export interface SummarizeResponse {
