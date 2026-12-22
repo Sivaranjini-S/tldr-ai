@@ -7,6 +7,11 @@ export const EMPTY_DATA: AppData = {
   goals: [],
   streakDates: [],
   theme: "system",
+  profile: {
+    role: "builder",
+    pace: "5m",
+    onboarded: false,
+  },
 };
 
 export function loadAppData(): AppData {
@@ -15,6 +20,21 @@ export function loadAppData(): AppData {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_DATA;
     const parsed = JSON.parse(raw) as Partial<AppData>;
+    const rawProfile = parsed.profile;
+    const role =
+      rawProfile?.role === "builder" ||
+      rawProfile?.role === "product" ||
+      rawProfile?.role === "switcher" ||
+      rawProfile?.role === "founder"
+        ? rawProfile.role
+        : "builder";
+    const pace =
+      rawProfile?.pace === "2m" ||
+      rawProfile?.pace === "5m" ||
+      rawProfile?.pace === "10m"
+        ? rawProfile.pace
+        : "5m";
+
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
@@ -23,6 +43,11 @@ export function loadAppData(): AppData {
         parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system"
           ? parsed.theme
           : "system",
+      profile: {
+        role,
+        pace,
+        onboarded: Boolean(rawProfile?.onboarded),
+      },
     };
   } catch {
     return EMPTY_DATA;

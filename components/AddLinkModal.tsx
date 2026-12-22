@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { X, Sparkles, Loader2, Link2, AlertCircle } from "lucide-react";
-import type { LearningItem, SummarizeResponse } from "@/lib/types";
+import type { LearningItem, SummarizeResponse, UserProfile } from "@/lib/types";
+import { ROLE_META, PACE_META } from "@/lib/types";
 import { detectResourceType } from "@/lib/url";
 import { ResourceBadge } from "./ResourceBadge";
 
 interface AddLinkModalProps {
   open: boolean;
   existingTopics: string[];
+  profile: UserProfile;
   onClose: () => void;
   onSaveItem: (item: LearningItem) => void;
 }
@@ -16,6 +18,7 @@ interface AddLinkModalProps {
 export function AddLinkModal({
   open,
   existingTopics,
+  profile,
   onClose,
   onSaveItem,
 }: AddLinkModalProps) {
@@ -71,6 +74,8 @@ export function AddLinkModal({
           rawText: rawText.trim() || undefined,
           topic: topic.trim() || undefined,
           customTitle: customTitle.trim() || undefined,
+          role: profile.role,
+          pace: profile.pace,
         }),
       });
 
@@ -125,7 +130,11 @@ export function AddLinkModal({
               Add a link
             </h2>
             <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-              Paste a YouTube video, Short, article, Reel, or X post. We’ll break it down in plain English.
+              Tailored for{" "}
+              <span className="font-medium text-[var(--text)]">
+                {ROLE_META[profile.role].shortLabel}
+              </span>{" "}
+              · {PACE_META[profile.pace].label}.
             </p>
           </div>
           <button

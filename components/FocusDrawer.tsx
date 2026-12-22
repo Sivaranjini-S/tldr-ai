@@ -13,7 +13,7 @@ import {
   Sparkles,
   Clock,
 } from "lucide-react";
-import type { LearningItem } from "@/lib/types";
+import { ROLE_META, type LearningItem } from "@/lib/types";
 import { extractYouTubeId } from "@/lib/url";
 import { ResourceBadge } from "./ResourceBadge";
 
@@ -161,7 +161,7 @@ export function FocusDrawer({
           {item.whyItMatters && (
             <section className="mt-6">
               <h2 className="mb-1.5 text-[13px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                Why It Matters For AI Systems
+                Why It Matters{item.tailoredFor ? ` · For ${ROLE_META[item.tailoredFor].shortLabel}` : " For AI Systems"}
               </h2>
               <p className="text-[14px] leading-relaxed text-[var(--text)]">
                 {item.whyItMatters}

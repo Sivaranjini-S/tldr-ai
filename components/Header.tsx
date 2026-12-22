@@ -11,7 +11,9 @@ import {
   Download,
   Upload,
   MoreHorizontal,
+  Compass,
 } from "lucide-react";
+import { ROLE_META, PACE_META, type UserProfile } from "@/lib/types";
 
 export type NavTab = "library" | "revise" | "archive";
 
@@ -19,6 +21,8 @@ interface HeaderProps {
   activeTab: NavTab;
   onTabChange: (tab: NavTab) => void;
   onOpenAdd: () => void;
+  onOpenProfile: () => void;
+  profile: UserProfile;
   resolvedTheme: "light" | "dark";
   onToggleTheme: () => void;
   reviewCount: number;
@@ -30,6 +34,8 @@ export function Header({
   activeTab,
   onTabChange,
   onOpenAdd,
+  onOpenProfile,
+  profile,
   resolvedTheme,
   onToggleTheme,
   reviewCount,
@@ -87,6 +93,17 @@ export function Header({
 
         {/* Right actions */}
         <div className="flex items-center gap-2">
+          <button
+            onClick={onOpenProfile}
+            title="Change your learning goal and pace"
+            className="hidden h-9 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text)] md:flex cursor-pointer"
+          >
+            <Compass className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <span>{ROLE_META[profile.role].shortLabel}</span>
+            <span className="opacity-50">·</span>
+            <span>{PACE_META[profile.pace].label.replace(" read", "").replace(" skim", "").replace(" deep dive", "")}</span>
+          </button>
+
           <div className="relative">
             <button
               onClick={() => setMenuOpen((o) => !o)}

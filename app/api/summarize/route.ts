@@ -5,7 +5,13 @@ import {
   extractDomain,
   extractYouTubeId,
 } from "@/lib/url";
-import type { ResourceType } from "@/lib/types";
+import {
+  PACE_META,
+  ROLE_META,
+  type DailyPace,
+  type LearnerRole,
+  type ResourceType,
+} from "@/lib/types";
 
 export const maxDuration = 30;
 
@@ -185,12 +191,20 @@ export async function POST(req: Request) {
       rawText?: string;
       topic?: string;
       customTitle?: string;
+      role?: LearnerRole;
+      pace?: DailyPace;
     };
 
     const rawUrl = (body.url || "").trim();
     const pastedText = (body.rawText || "").trim();
     const chosenTopic = (body.topic || "").trim();
     const customTitle = (body.customTitle || "").trim();
+    const role: LearnerRole =
+      body.role && body.role in ROLE_META ? body.role : "builder";
+    const pace: DailyPace =
+      body.pace && body.pace in PACE_META ? body.pace : "5m";
+    const roleMeta = ROLE_META[role];
+    const paceMeta = PACE_META[pace];
 
     if (!rawUrl && !pastedText) {
       return NextResponse.json(
@@ -246,22 +260,27 @@ export async function POST(req: Request) {
     const trimmedSource = sourceText.slice(0, MAX_SOURCE_CHARS);
     const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.8-flash";
 
-    const prompt = `You are a brilliant, patient teacher explaining AI & software concepts to a smart non-technical learner who wants to master building AI systems—and who has a short attention span.
+    const prompt = `You are a brilliant, patient teacher explaining AI & software concepts to a smart learner who wants to master building AI systems—and who has a short attention span.
 
-Turn the content below into a super crisp, scannable, plain-English breakdown.
+Learner profile:
+- Role: ${roleMeta.label} (${roleMeta.description})
+- Reading pace: ${paceMeta.label}
+- Perspective for "whyItMatters": ${roleMeta.lensHint}
+
+Turn the content below into a super crisp, scannable, plain-English breakdown tailored to this learner.
 Rules:
 - Zero unnecessary jargon. If you MUST mention a technical term (like RAG, MCP, API, tokens), immediately translate it in plain everyday words.
-- Every bullet must be short (max 18 words), punchy, and genuinely educational—no filler like "This article discusses...".
+- ${paceMeta.bulletInstruction} No filler like "This article discusses...".
 - Make the analogy vivid and relatable to real life.
 - Create 2 sharp flip-card Q&As focused on understanding/trade-offs (not trivia).
 - Return ONLY valid JSON matching this exact schema:
 {
   "title": "Clean, punchy title (max 70 chars)",
-  "estimatedTime": "e.g. '2 min read' or '1 min skim'",
+  "estimatedTime": "e.g. '${pace === "2m" ? "2 min skim" : pace === "10m" ? "6 min deep dive" : "3 min read"}'",
   "tldr": "One crystal-clear plain-English sentence summarizing the whole idea.",
-  "bullets": ["Point 1", "Point 2", "Point 3", "Point 4"],
+  "bullets": ["Point 1", "Point 2", "Point 3"],
   "analogy": "One short everyday analogy that makes this click instantly.",
-  "whyItMatters": "1-2 short sentences on why this matters when building real AI systems.",
+  "whyItMatters": "1-2 short sentences written directly for a ${roleMeta.label}: ${roleMeta.lensHint}",
   "suggestedTopic": "Short 1-2 word category name (e.g. Agents, RAG, Memory, Evals, Costs, Security, Tools)",
   "flashcards": [
     { "question": "Short concept question?", "answer": "Short plain-English answer." },
@@ -357,6 +376,7 @@ ${trimmedSource}`;
         bullets,
         analogy: parsed.analogy?.trim() || "",
         whyItMatters: parsed.whyItMatters?.trim() || "",
+        tailoredFor: role,
         flashcards,
       },
     });

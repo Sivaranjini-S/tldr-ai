@@ -9,13 +9,24 @@ import {
   Archive,
   RotateCcw,
 } from "lucide-react";
-import type { AppData, LearningItem, ResourceType } from "@/lib/types";
+import type {
+  AppData,
+  LearningItem,
+  ResourceType,
+  SummarizeResponse,
+  UserProfile,
+} from "@/lib/types";
 import {
   EMPTY_DATA,
   exportAppData,
   loadAppData,
   saveAppData,
 } from "@/lib/storage";
+import {
+  DAILY_DROPS,
+  getTodaysDropIndex,
+  type DailyDrop,
+} from "@/lib/dailyDrops";
 import { todayKey } from "@/lib/url";
 import { Header, type NavTab } from "./Header";
 import { StreakSidebar } from "./StreakSidebar";
@@ -23,6 +34,8 @@ import { AddLinkModal } from "./AddLinkModal";
 import { FocusDrawer } from "./FocusDrawer";
 import { ReviseView } from "./ReviseView";
 import { ResourceBadge } from "./ResourceBadge";
+import { DailyDropCard } from "./DailyDropCard";
+import { GoalOnboardingModal } from "./GoalOnboardingModal";
 
 export function TldrApp() {
   const [hydrated, setHydrated] = useState(false);
@@ -31,6 +44,10 @@ export function TldrApp() {
   const [typeFilter, setTypeFilter] = useState<"all" | ResourceType>("all");
   const [topicFilter, setTopicFilter] = useState<string>("all");
   const [addOpen, setAddOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [dropIndex, setDropIndex] = useState(0);
+  const [dropLoading, setDropLoading] = useState(false);
+  const [dropError, setDropError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [systemDark, setSystemDark] = useState(false);
 
@@ -38,6 +55,10 @@ export function TldrApp() {
   useEffect(() => {
     const stored = loadAppData();
     setData(stored);
+    setDropIndex(getTodaysDropIndex(new Date()));
+    if (!stored.profile.onboarded) {
+      setProfileOpen(true);
+    }
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     setSystemDark(mq.matches);
     const listener = (e: MediaQueryListEvent) => setSystemDark(e.matches);
@@ -206,6 +227,65 @@ export function TldrApp() {
     }));
   }
 
+  function handleSaveProfile(profile: UserProfile) {
+    setData((prev) => ({
+      ...prev,
+      profile,
+    }));
+  }
+
+  const currentDrop = DAILY_DROPS[dropIndex % DAILY_DROPS.length];
+  const existingDropItem = useMemo(
+    () => data.items.find((i) => i.url === currentDrop.url) || null,
+    [data.items, currentDrop.url]
+  );
+
+  async function handleBreakDownDrop(drop: DailyDrop) {
+    setDropError("");
+    setDropLoading(true);
+    try {
+      const res = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: drop.url,
+          topic: drop.topic,
+          customTitle: drop.title,
+          role: data.profile.role,
+          pace: data.profile.pace,
+        }),
+      });
+      const json = (await res.json()) as SummarizeResponse;
+
+      if (json.needsFallback) {
+        setDropError(
+          json.reason || "This source blocked auto-read. Try adding it with pasted text."
+        );
+        setDropLoading(false);
+        return;
+      }
+
+      if (!res.ok || !json.item) {
+        setDropError(json.error || "Couldn't break down this drop. Check your GEMINI_API_KEY.");
+        setDropLoading(false);
+        return;
+      }
+
+      const newItem: LearningItem = {
+        ...json.item,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        createdAt: new Date().toISOString(),
+        completed: false,
+        archived: false,
+      };
+      handleSaveItem(newItem);
+    } catch {
+      setDropError("Network error. Make sure your local server is running.");
+    } finally {
+      setDropLoading(false);
+    }
+  }
+
   function handleImport(file: File) {
     const reader = new FileReader();
     reader.onload = () => {
@@ -222,6 +302,7 @@ export function TldrApp() {
             parsed.theme === "system"
               ? parsed.theme
               : data.theme,
+          profile: parsed.profile ?? data.profile,
         });
       } catch {
         // Ignore invalid backup files silently
@@ -236,6 +317,8 @@ export function TldrApp() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onOpenAdd={() => setAddOpen(true)}
+        onOpenProfile={() => setProfileOpen(true)}
+        profile={data.profile}
         resolvedTheme={resolvedTheme}
         onToggleTheme={() =>
           setData((prev) => ({
@@ -306,6 +389,24 @@ export function TldrApp() {
             </section>
           ) : (
             <section>
+              {hydrated && (
+                <DailyDropCard
+                  drop={currentDrop}
+                  alreadySaved={Boolean(existingDropItem)}
+                  loading={dropLoading}
+                  error={dropError}
+                  profile={data.profile}
+                  onBreakDown={handleBreakDownDrop}
+                  onNextDrop={() => {
+                    setDropError("");
+                    setDropIndex((i) => (i + 1) % DAILY_DROPS.length);
+                  }}
+                  onOpenExisting={() => {
+                    if (existingDropItem) setSelectedId(existingDropItem.id);
+                  }}
+                />
+              )}
+
               {activeItems.length === 0 ? (
                 <div className="apple-card animate-fade-up flex flex-col items-center justify-center rounded-[32px] px-6 py-20 text-center">
                   <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)]">
@@ -468,8 +569,16 @@ export function TldrApp() {
       <AddLinkModal
         open={addOpen}
         existingTopics={existingTopics}
+        profile={data.profile}
         onClose={() => setAddOpen(false)}
         onSaveItem={handleSaveItem}
+      />
+
+      <GoalOnboardingModal
+        open={profileOpen}
+        profile={data.profile}
+        onSave={handleSaveProfile}
+        onClose={() => setProfileOpen(false)}
       />
 
       <FocusDrawer
