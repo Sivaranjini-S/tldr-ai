@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# tldr.ai
 
-## Getting Started
+A calm, minimal, Apple-style personal learning vault that turns articles, YouTube videos, Shorts, Reels, and X posts into plain-English bullets, everyday analogies, and auto-generated flip-cards.
 
-First, run the development server:
+Built as a **100% free-tier V1**:
+- **AI Breakdown:** Gemini API free tier (`gemini-3.8-flash`)
+- **Storage:** Browser `localStorage` (zero database, zero login) + Export/Import JSON backup
+- **Hosting:** GitHub + Vercel free tier (keep your `GEMINI_API_KEY` private!)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run locally (Port 3001)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Get a free Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey).
+2. Copy `.env.example` to `.env.local` and paste your key:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. Start the dev server:
+   ```bash
+   npm run dev
+   ```
+4. Open **http://localhost:3001**
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+> Runs on port `3001` so it never clashes with other local apps on port `3000`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Publish on GitHub + Vercel (\$0)
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Create a new empty repository on your personal GitHub (e.g., `tldr-ai`).
+2. Push this folder:
+   ```bash
+   git add .
+   git commit -m "Initial tldr.ai V1"
+   git remote add origin https://github.com/<your-username>/tldr-ai.git
+   git branch -M main
+   git push -u origin main
+   ```
+3. Import that repo into [Vercel](https://vercel.com) (free tier), add `GEMINI_API_KEY` under **Project Settings → Environment Variables**, and deploy.
