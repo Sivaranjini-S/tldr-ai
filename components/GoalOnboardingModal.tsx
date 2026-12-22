@@ -1,17 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { X, Compass, Clock, Check } from "lucide-react";
+import { X } from "lucide-react";
 import {
-  PACE_META,
   ROLE_META,
   type DailyPace,
   type LearnerRole,
+  type ResourceType,
   type UserProfile,
 } from "@/lib/types";
+import { paint } from "@/lib/gallery/paint";
+import { PACE_SHORT } from "@/lib/labels";
+import { Modal, ModalArt } from "./Modal";
 
 interface GoalOnboardingModalProps {
-  open: boolean;
   profile: UserProfile;
   onSave: (profile: UserProfile) => void;
   onClose: () => void;
@@ -19,143 +21,105 @@ interface GoalOnboardingModalProps {
 
 const ROLES: LearnerRole[] = ["builder", "product", "switcher", "founder"];
 const PACES: DailyPace[] = ["2m", "5m", "10m"];
+const ROLE_ART: Record<LearnerRole, ResourceType> = {
+  builder: "short",
+  product: "article",
+  switcher: "reel",
+  founder: "youtube",
+};
 
-export function GoalOnboardingModal({
-  open,
-  profile,
-  onSave,
-  onClose,
-}: GoalOnboardingModalProps) {
-  const [role, setRole] = useState<LearnerRole>(profile.role);
-  const [pace, setPace] = useState<DailyPace>(profile.pace);
-
-  if (!open) return null;
+export function GoalOnboardingModal({ profile, onSave, onClose }: GoalOnboardingModalProps) {
+  const [role, setRole] = useState(profile.role);
+  const [pace, setPace] = useState(profile.pace);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <div className="apple-card animate-fade-up relative z-10 w-full max-w-lg rounded-3xl p-6 shadow-2xl">
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent)]">
-              <Compass className="h-3.5 w-3.5" />
-              Personalize in 20 seconds
-            </div>
-            <h2 className="text-[22px] font-semibold tracking-tight text-[var(--text)]">
-              How do you want to learn?
-            </h2>
-            <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-              Every article and video will be broken down through your lens and reading pace.
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text)] cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* Role */}
-        <div className="mb-5">
-          <p className="mb-2.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            Who are you?
-          </p>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {ROLES.map((r) => {
-              const active = role === r;
-              const meta = ROLE_META[r];
-              return (
-                <button
-                  key={r}
-                  type="button"
-                  onClick={() => setRole(r)}
-                  className={`relative flex flex-col items-start rounded-2xl border p-3.5 text-left transition-all cursor-pointer ${
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                      : "border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span className="text-[13px] font-semibold text-[var(--text)]">
-                      {meta.label}
-                    </span>
-                    {active && (
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-white">
-                        <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                      </span>
-                    )}
-                  </div>
-                  <span className="mt-1 text-[11.5px] leading-snug text-[var(--text-secondary)]">
-                    {meta.description}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Pace */}
-        <div className="mb-6">
-          <p className="mb-2.5 flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            <Clock className="h-3.5 w-3.5" />
-            Your daily budget
-          </p>
-          <div className="grid grid-cols-3 gap-2">
-            {PACES.map((p) => {
-              const active = pace === p;
-              const meta = PACE_META[p];
-              return (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPace(p)}
-                  className={`flex flex-col items-center rounded-2xl border px-3 py-3 text-center transition-all cursor-pointer ${
-                    active
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-                      : "border-[var(--border)] bg-[var(--surface-muted)] hover:border-[var(--border-strong)]"
-                  }`}
-                >
-                  <span className="text-[13px] font-semibold text-[var(--text)]">
-                    {meta.label}
-                  </span>
-                  <span className="mt-0.5 text-[10.5px] leading-tight text-[var(--text-secondary)]">
-                    {p === "2m" ? "3 bullets" : p === "5m" ? "4–5 bullets" : "6 bullets"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              onSave({ ...profile, onboarded: true });
-              onClose();
-            }}
-            className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text)] cursor-pointer"
-          >
-            Skip for now
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onSave({ role, pace, onboarded: true });
-              onClose();
-            }}
-            className="flex h-10 items-center gap-2 rounded-full bg-[var(--text)] px-6 text-[13px] font-medium text-[var(--bg)] transition-transform active:scale-[0.98] hover:opacity-90 cursor-pointer"
-          >
-            Save my lens
-          </button>
-        </div>
+    <Modal
+      label="How do you want to learn?"
+      onClose={onClose}
+      art={<ModalArt src={paint(ROLE_ART[role], `${role} ${pace}`).src} />}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="pt-1 text-[32px] leading-[1.05] font-semibold tracking-[-0.042em] text-balance">
+          How do you want to learn?
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="round tone-quiet -mr-2.5"
+        >
+          <X size={21} strokeWidth={1.7} />
+        </button>
       </div>
-    </div>
+      <p className="mt-2 text-[16px] leading-[1.45] text-pretty text-[var(--mute)]">
+        Every article and video will be broken down to fit you.
+      </p>
+
+      <h3 id="lens-role" className="mt-8 mb-3 text-[16px] font-semibold">
+        Who are you?
+      </h3>
+      <div
+        role="group"
+        aria-labelledby="lens-role"
+        className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-2"
+      >
+        {ROLES.map((r) => (
+          <Choice key={r} on={role === r} onPick={() => setRole(r)}>
+            {ROLE_META[r].label}
+          </Choice>
+        ))}
+      </div>
+
+      <h3 id="lens-pace" className="mt-[30px] mb-3 text-[16px] font-semibold">
+        Your daily budget
+      </h3>
+      <div role="group" aria-labelledby="lens-pace" className="grid grid-cols-3 gap-2">
+        {PACES.map((p) => (
+          <Choice key={p} on={pace === p} onPick={() => setPace(p)}>
+            {PACE_SHORT[p]}
+          </Choice>
+        ))}
+      </div>
+
+      <div className="mt-9 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => onSave({ ...profile, onboarded: true })}
+          className="pill pill-lg tone-quiet -ml-[18px] px-[18px]!"
+        >
+          {profile.onboarded ? "Cancel" : "Skip for now"}
+        </button>
+        <button
+          type="button"
+          onClick={() => onSave({ role, pace, onboarded: true })}
+          className="pill pill-lg tone-main px-[30px]!"
+        >
+          Save my lens
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function Choice({
+  on,
+  onPick,
+  children,
+}: {
+  on: boolean;
+  onPick: () => void;
+  children: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onPick}
+      className={`min-h-16 rounded-[20px] px-5 text-left text-[17px] font-semibold tracking-[-0.015em] transition-colors max-[900px]:px-4 ${
+        on ? "tone-main" : "tone-fill"
+      }`}
+    >
+      {children}
+    </button>
   );
 }

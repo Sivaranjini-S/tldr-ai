@@ -1,271 +1,203 @@
 "use client";
 
-import { useState } from "react";
-import { X, Sparkles, Loader2, Link2, AlertCircle } from "lucide-react";
-import type { LearningItem, SummarizeResponse, UserProfile } from "@/lib/types";
-import { ROLE_META, PACE_META } from "@/lib/types";
+import { useState, type FormEvent } from "react";
+import { X } from "lucide-react";
+import { PACE_META, type LearningItem, type UserProfile } from "@/lib/types";
+import { paint } from "@/lib/gallery/paint";
+import { ROLE_AUDIENCE, TYPE_LABEL } from "@/lib/labels";
+import { summarize } from "@/lib/summarize";
 import { detectResourceType } from "@/lib/url";
-import { ResourceBadge } from "./ResourceBadge";
+import { Modal, ModalArt } from "./Modal";
+
+export interface LinkDraft {
+  url?: string;
+  topic?: string;
+  title?: string;
+  /** Why the page couldn't be read. Asks for its text straight away. */
+  pasteReason?: string;
+  placeholder?: string;
+}
 
 interface AddLinkModalProps {
-  open: boolean;
-  existingTopics: string[];
+  draft: LinkDraft;
+  topics: string[];
   profile: UserProfile;
   onClose: () => void;
   onSaveItem: (item: LearningItem) => void;
 }
 
 export function AddLinkModal({
-  open,
-  existingTopics,
+  draft,
+  topics,
   profile,
   onClose,
   onSaveItem,
 }: AddLinkModalProps) {
-  const [url, setUrl] = useState("");
-  const [topic, setTopic] = useState("");
-  const [customTitle, setCustomTitle] = useState("");
-  const [rawText, setRawText] = useState("");
-  const [needsFallback, setNeedsFallback] = useState(false);
-  const [fallbackReason, setFallbackReason] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [url, setUrl] = useState(draft.url ?? "");
+  const [topic, setTopic] = useState(draft.topic ?? "");
+  const [title, setTitle] = useState(draft.title ?? "");
+  const [text, setText] = useState("");
+  const [pasteReason, setPasteReason] = useState(draft.pasteReason ?? "");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  if (!open) return null;
+  const link = url.trim();
+  const isLink = /^https?:\/\/[^\s.]+\.\S+/.test(link);
+  const type = isLink ? detectResourceType(link) : null;
 
-  const trimmedUrl = url.trim();
-  const looksLikeUrl =
-    trimmedUrl.startsWith("http://") || trimmedUrl.startsWith("https://");
-  const detectedType = looksLikeUrl ? detectResourceType(trimmedUrl) : null;
-
-  function resetAndClose() {
-    setUrl("");
-    setTopic("");
-    setCustomTitle("");
-    setRawText("");
-    setNeedsFallback(false);
-    setFallbackReason("");
-    setError("");
-    setLoading(false);
-    onClose();
+  function close() {
+    if (!loading) onClose();
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (loading) return;
+    if (!link) return setError("Paste a link to get started.");
+    if (!isLink) return setError("Paste a full link, starting with https://");
+    if (pasteReason && !text.trim()) {
+      return setError("Paste the text or caption so tldr.ai can break it down.");
+    }
+
     setError("");
-
-    if (!trimmedUrl && !rawText.trim()) {
-      setError("Paste a link to get started.");
-      return;
-    }
-
-    if (needsFallback && !rawText.trim()) {
-      setError("Paste the text or caption so tldr.ai can break it down.");
-      return;
-    }
-
     setLoading(true);
-    try {
-      const res = await fetch("/api/summarize", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          url: trimmedUrl,
-          rawText: rawText.trim() || undefined,
-          topic: topic.trim() || undefined,
-          customTitle: customTitle.trim() || undefined,
-          role: profile.role,
-          pace: profile.pace,
-        }),
-      });
+    const result = await summarize(
+      {
+        url: link,
+        rawText: text.trim() || undefined,
+        topic: topic.trim() || undefined,
+        customTitle: title.trim() || undefined,
+      },
+      profile
+    );
+    if (result.kind === "item") return onSaveItem(result.item);
 
-      const data = (await res.json()) as SummarizeResponse;
-
-      if (data.needsFallback) {
-        setNeedsFallback(true);
-        setFallbackReason(
-          data.reason ||
-          "Couldn't read that link automatically. Paste the text below and we'll break it down."
-        );
-        if (data.suggestedTitle && !customTitle) {
-          setCustomTitle(data.suggestedTitle);
-        }
-        setLoading(false);
-        return;
-      }
-
-      if (!res.ok || !data.item) {
-        setError(data.error || "Couldn't break down that link. Try again.");
-        setLoading(false);
-        return;
-      }
-
-      const newItem: LearningItem = {
-        ...data.item,
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        createdAt: new Date().toISOString(),
-        completed: false,
-        archived: false,
-      };
-
-      onSaveItem(newItem);
-      resetAndClose();
-    } catch {
-      setError("Network error. Make sure your local server is running.");
-      setLoading(false);
+    setLoading(false);
+    if (result.kind === "paste") {
+      setPasteReason(result.reason);
+      if (result.suggestedTitle && !title) setTitle(result.suggestedTitle);
+    } else {
+      setError(result.message);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
-        onClick={() => !loading && resetAndClose()}
-      />
-
-      <div className="apple-card animate-fade-up relative z-10 w-full max-w-lg rounded-3xl p-6 shadow-2xl">
-        <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-[20px] font-semibold tracking-tight text-[var(--text)]">
-              Add a link
-            </h2>
-            <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-              Tailored for{" "}
-              <span className="font-medium text-[var(--text)]">
-                {ROLE_META[profile.role].shortLabel}
-              </span>{" "}
-              · {PACE_META[profile.pace].label}.
-            </p>
-          </div>
+    <Modal
+      label="Add a link"
+      onClose={close}
+      art={
+        type ? (
+          <ModalArt src={paint(type, link).src} />
+        ) : (
+          <p className="px-8 py-9 text-[27px] leading-[1.08] font-semibold tracking-[-0.035em]">
+            Every link becomes a painting on your wall.
+          </p>
+        )
+      }
+    >
+      <form onSubmit={submit} noValidate>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[30px] font-semibold tracking-[-0.04em]">Add a link</h2>
           <button
-            onClick={() => !loading && resetAndClose()}
-            aria-label="Close modal"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--surface-muted)] text-[var(--text-secondary)] hover:text-[var(--text)] cursor-pointer"
+            type="button"
+            onClick={close}
+            disabled={loading}
+            aria-label="Close"
+            className="round tone-quiet -mr-2.5"
           >
-            <X className="h-4 w-4" />
+            <X size={21} strokeWidth={1.7} />
           </button>
         </div>
+        <p className="mt-1.5 text-[16px] leading-[1.45] text-[var(--mute)]">
+          YouTube videos, Shorts, articles, Reels and X posts, tailored for{" "}
+          {ROLE_AUDIENCE[profile.role]} as a {PACE_META[profile.pace].label}.
+        </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* URL */}
-          <div>
-            <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-[12px] font-medium text-[var(--text-secondary)]">
-                Link URL
-              </label>
-              {detectedType && <ResourceBadge type={detectedType} />}
-            </div>
-            <div className="relative">
-              <Link2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
-              <input
-                type="url"
-                value={url}
-                onChange={(e) => {
-                  setUrl(e.target.value);
-                  setNeedsFallback(false);
-                  setFallbackReason("");
-                  setError("");
-                }}
-                placeholder="https://..."
-                autoFocus
-                className="h-11 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] pl-10 pr-4 text-[14px] text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
+        <div className="mt-6 mb-2 flex justify-between text-[15px] font-medium">
+          <label htmlFor="link-url">Link</label>
+          <span role="status" className="text-[var(--gold)]">
+            {type && TYPE_LABEL[type]}
+          </span>
+        </div>
+        <input
+          id="link-url"
+          type="url"
+          data-autofocus={draft.pasteReason ? undefined : true}
+          value={url}
+          readOnly={loading}
+          onChange={(e) => {
+            setUrl(e.target.value);
+            setPasteReason("");
+            setError("");
+          }}
+          placeholder={draft.placeholder ?? "https://"}
+          autoComplete="off"
+          className="field h-[54px] text-[17px]!"
+        />
+
+        {pasteReason && (
+          <div className="rise mt-4">
+            <label htmlFor="link-text" className="mb-2 block text-[15px] leading-[1.45]">
+              {pasteReason}
+            </label>
+            <textarea
+              id="link-text"
+              data-autofocus
+              value={text}
+              readOnly={loading}
+              onChange={(e) => {
+                setText(e.target.value);
+                setError("");
+              }}
+              rows={4}
+              placeholder="Paste the caption, thread or article text here"
+              className="field resize-none py-3.5! leading-[1.45]"
+            />
           </div>
+        )}
 
-          {/* Topic (optional) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">
-                Topic <span className="font-normal opacity-70">(optional)</span>
-              </label>
-              <input
-                type="text"
-                list="tldr-topics"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                placeholder="Auto-detect"
-                className="h-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 text-[13px] text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-              />
-              {existingTopics.length > 0 && (
-                <datalist id="tldr-topics">
-                  {existingTopics.map((t) => (
-                    <option key={t} value={t} />
-                  ))}
-                </datalist>
-              )}
-            </div>
+        <div className="mt-4 grid grid-cols-2 gap-3 text-[15px] font-medium">
+          <label>
+            Topic, optional
+            <input
+              list="topics"
+              value={topic}
+              readOnly={loading}
+              onChange={(e) => setTopic(e.target.value)}
+              placeholder="Auto-detect"
+              className="field mt-2 h-12 font-normal"
+            />
+          </label>
+          <datalist id="topics">
+            {topics.map((t) => (
+              <option key={t} value={t} />
+            ))}
+          </datalist>
+          <label>
+            Title, optional
+            <input
+              value={title}
+              readOnly={loading}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Auto-detect"
+              className="field mt-2 h-12 font-normal"
+            />
+          </label>
+        </div>
 
-            <div>
-              <label className="mb-1.5 block text-[12px] font-medium text-[var(--text-secondary)]">
-                Title <span className="font-normal opacity-70">(optional)</span>
-              </label>
-              <input
-                type="text"
-                value={customTitle}
-                onChange={(e) => setCustomTitle(e.target.value)}
-                placeholder="Auto-detect"
-                className="h-10 w-full rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] px-3.5 text-[13px] text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* Smart fallback for Reels / X / Paywalled pages */}
-          {needsFallback && (
-            <div className="animate-fade-up rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-              <div className="mb-2 flex items-start gap-2 text-[12px] leading-relaxed text-amber-800 dark:text-amber-200">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{fallbackReason}</span>
-              </div>
-              <textarea
-                value={rawText}
-                onChange={(e) => {
-                  setRawText(e.target.value);
-                  setError("");
-                }}
-                rows={4}
-                placeholder="Paste the caption, thread, or article text here..."
-                className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 text-[13px] text-[var(--text)] placeholder:text-[var(--text-secondary)] focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-          )}
-
-          {error && (
-            <div className="flex items-start gap-2 rounded-2xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-[12px] leading-relaxed text-red-700 dark:text-red-300">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={resetAndClose}
-              disabled={loading}
-              className="h-10 rounded-full px-4 text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-muted)] hover:text-[var(--text)] cursor-pointer disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex h-10 items-center gap-2 rounded-full bg-[var(--accent)] px-5 text-[13px] font-medium text-white transition-transform active:scale-[0.98] hover:opacity-90 cursor-pointer disabled:opacity-60"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Breaking it down...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  Break it down
-                </>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <p
+          role="alert"
+          className="mt-3.5 min-h-[22px] text-[15px] leading-[1.45] text-[var(--gold)] [overflow-wrap:anywhere]"
+        >
+          {error}
+        </p>
+        <button
+          type="submit"
+          disabled={loading}
+          className="pill tone-main mt-2 h-[54px]! w-full text-[17px]!"
+        >
+          {loading ? "Breaking it down…" : "Break it down"}
+        </button>
+      </form>
+    </Modal>
   );
 }

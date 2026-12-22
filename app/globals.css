@@ -1,82 +1,278 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
+@source "../components";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f5f5f7;
-  --surface: #ffffff;
-  --surface-muted: #f2f2f4;
-  --border: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.14);
-  --text: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --accent: #0071e3;
-  --accent-soft: rgba(0, 113, 227, 0.1);
+  --room: #d5d6d8;
+  --ink: #17181c;
+  --mute: #474b54;
+  --panel: #fbfbfa;
+  --line: rgba(0, 0, 0, 0.14);
+  --fill: rgba(0, 0, 0, 0.055);
+  --btn: #17181c;
+  --btn-ink: #ffffff;
+  --gold: #9c4f00;
+  --gold-ink: #ffffff;
+  --floor: rgba(214, 214, 213, 0.7);
+  --paper: #f3f1ec;
+  --paper-ink: #17181c;
+  --paper-mute: #55565c;
 }
 
 .dark {
-  --bg: #000000;
-  --surface: #141416;
-  --surface-muted: #1c1c1f;
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text: #f5f5f7;
-  --text-secondary: #a1a1a6;
-  --accent: #2997ff;
-  --accent-soft: rgba(41, 151, 255, 0.15);
+  --room: #0b0d13;
+  --ink: #f5f3ef;
+  --mute: #b4b6be;
+  --panel: #15171d;
+  --line: rgba(255, 255, 255, 0.13);
+  --fill: rgba(255, 255, 255, 0.08);
+  --btn: #f5f3ef;
+  --btn-ink: #111317;
+  --gold: #f4b860;
+  --gold-ink: #1a1206;
+  --floor: rgba(8, 9, 13, 0.62);
 }
 
 html {
   color-scheme: light;
-  background-color: var(--bg);
+  background-color: var(--room);
 }
 
 html.dark {
   color-scheme: dark;
-  background-color: var(--bg);
 }
 
 body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  background-color: var(--room);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.apple-card {
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+@layer base {
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
 }
 
-.dark .apple-card {
-  box-shadow: none;
+@layer components {
+  /* Buttons: a shape (pill, round) plus a tone */
+  .pill {
+    display: inline-flex;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 0.25s, opacity 0.25s, scale 0.25s, color 0.25s;
+  }
+
+  .pill-lg {
+    height: 48px;
+    padding: 0 24px;
+    font-size: 16px;
+  }
+
+  .round {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    place-items: center;
+    border-radius: 999px;
+    transition: background-color 0.25s, opacity 0.25s, scale 0.25s;
+  }
+
+  .pill:active:not(:disabled),
+  .round:active:not(:disabled) {
+    scale: 0.97;
+  }
+
+  .pill:disabled,
+  .round:disabled {
+    opacity: 0.4;
+  }
+
+  .tone-main {
+    background: var(--btn);
+    color: var(--btn-ink);
+  }
+
+  .tone-panel {
+    background: var(--panel);
+  }
+
+  .tone-fill {
+    background: var(--fill);
+  }
+
+  .tone-gold {
+    background: var(--gold);
+    color: var(--gold-ink);
+  }
+
+  :is(.tone-main, .tone-panel, .tone-fill, .tone-gold):hover:not(:disabled) {
+    opacity: 0.86;
+  }
+
+  .tone-quiet:hover {
+    background: var(--fill);
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 18px;
+    background: var(--fill);
+    padding: 0 18px;
+    font-size: 16px;
+  }
+
+  .field::placeholder {
+    color: var(--mute);
+    opacity: 1;
+  }
+
+  .section-title {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* A list row that lights up to its full width */
+  .row {
+    display: flex;
+    width: calc(100% + 24px);
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0 -12px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    text-align: left;
+    transition: background-color 0.25s;
+  }
+
+  .row:hover {
+    background: var(--fill);
+  }
+
+  /* Pieces on the wall. The engine sets --piece-w and --piece-h. */
+  .piece {
+    position: absolute;
+    left: calc(var(--piece-w) / -2);
+    top: calc(var(--piece-h) / -2);
+    display: flex;
+    width: var(--piece-w);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9em;
+    font-size: 13.5px;
+    text-align: left;
+    transform-origin: 50% calc(var(--piece-h) / 2);
+  }
+
+  .piece-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .piece-face {
+    width: 100%;
+    height: var(--piece-h);
+    flex: none;
+    box-shadow: 0 0.5em 1.6em rgba(0, 0, 0, 0.4);
+  }
+
+  /* Short windows: keep the label under a painting clear of the caption */
+  @media (max-height: 740px) {
+    .piece {
+      gap: 0.7em;
+      font-size: 12px;
+    }
+
+    .piece-title {
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
+    }
+  }
+
+  /* Paper cards that turn over */
+  .turn {
+    transform-style: preserve-3d;
+    transition: transform 0.7s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+
+  .turn > * {
+    backface-visibility: hidden;
+  }
+
+  .rise {
+    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .slide {
+    animation: slide 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
 }
 
-.apple-glass {
-  background-color: rgba(245, 245, 247, 0.8);
-  backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid var(--border);
-}
-
-.dark .apple-glass {
-  background-color: rgba(12, 12, 14, 0.78);
-}
-
-@keyframes fadeInUp {
+@keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateY(14px);
   }
 }
 
-.animate-fade-up {
-  animation: fadeInUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Outside the layers so it wins over the line-clamp utilities, which also set display. */
+@media (max-height: 740px) and (max-width: 900px) {
+  .caption-extra {
+    display: none;
+  }
+
+  .caption-heading-error {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
 }

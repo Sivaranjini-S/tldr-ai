@@ -78,7 +78,7 @@ export interface AppData {
   items: LearningItem[];
   goals: GoalItem[];
   streakDates: string[]; // YYYY-MM-DD
-  theme: "light" | "dark" | "system";
+  theme: "light" | "dark";
   profile: UserProfile;
   jdChecks?: JdGapResult[];
 }
