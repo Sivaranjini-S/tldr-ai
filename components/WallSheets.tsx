@@ -2,10 +2,13 @@
 
 import type { ReactNode } from "react";
 
-/** One large sheet of paper, lit in the middle of the wall. */
+/** One large sheet of paper, lit on the end wall. The engine sets --near as the viewer walks up to it. */
 function Sheet({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[44%] flex justify-center perspective-[1800px]">
+    <div
+      className="pointer-events-none absolute inset-x-0 top-[44%] flex justify-center perspective-[1800px]"
+      style={{ transform: "scale(var(--near, 1))", opacity: "var(--near-o, 1)", transformOrigin: "50% 0" }}
+    >
       <div className="pointer-events-auto h-[40vh] min-h-[270px] w-[min(600px,86vw)] -translate-y-1/2">
         {children}
       </div>
@@ -88,7 +91,7 @@ interface JobSheetProps {
 export function JobSheet({ text, onText, onSubmit, note, error, busy }: JobSheetProps) {
   return (
     <Sheet>
-      <div className="rise flex h-full flex-col bg-[var(--paper)] p-[clamp(20px,3.4vh,34px)] text-[var(--paper-ink)] shadow-[0_24px_60px_rgba(0,0,0,.4)]">
+      <div className="flex h-full flex-col bg-[var(--paper)] p-[clamp(20px,3.4vh,34px)] text-[var(--paper-ink)] shadow-[0_24px_60px_rgba(0,0,0,.4)]">
         <label htmlFor="job-description" className="text-[17px] font-semibold tracking-[-0.015em]">
           Job description
         </label>

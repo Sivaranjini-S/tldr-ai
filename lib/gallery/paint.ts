@@ -19,8 +19,8 @@ export interface Painting {
   thumb: HTMLCanvasElement;
 }
 
-export const THUMB_W = 128;
-export const THUMB_H = 176;
+export const THUMB_W = 256;
+export const THUMB_H = 352;
 
 const cache = new Map<string, Painting>();
 

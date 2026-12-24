@@ -28,12 +28,14 @@ import {
   type Hung,
 } from "@/lib/gallery/pieces";
 import type { RoomScene } from "@/lib/gallery/engine";
+import { ROOMS } from "@/lib/gallery/rooms";
 import { ROLE_AUDIENCE, TYPE_LABEL } from "@/lib/labels";
 import { SAMPLE_JOB } from "@/lib/sampleJob";
 import { newId, summarize } from "@/lib/summarize";
 import { computeCurrentStreak, todayKey } from "@/lib/url";
 import { AddLinkModal, type LinkDraft } from "./AddLinkModal";
 import { Caption, type CaptionText, type FilterGroup } from "./Caption";
+import { Foyer } from "./Foyer";
 import { FocusDrawer } from "./FocusDrawer";
 import { GalleryRoom, type RoomHandle } from "./GalleryRoom";
 import { GoalOnboardingModal } from "./GoalOnboardingModal";
@@ -90,6 +92,7 @@ const LINK_START: Record<ResourceType, string> = {
 };
 
 const MIN_JOB_LENGTH = 40;
+const VISITED = "tldr_ai_inside";
 
 function withToday(dates: string[]): string[] {
   const today = todayKey();
@@ -100,6 +103,8 @@ function Gallery() {
   const [room, setRoom] = useState<RoomHandle | null>(null);
   const [data, setData] = useState<AppData>(loadAppData);
   const [tab, setTab] = useState<NavTab>("library");
+  // The museum opens in the foyer once per visit.
+  const [outside, setOutside] = useState(() => !sessionStorage.getItem(VISITED));
   const [focus, setFocus] = useState(() =>
     data.items.some((i) => !i.archived) ? LIBRARY_START : EMPTY_LIBRARY_START
   );
@@ -147,7 +152,7 @@ function Gallery() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  // Let the lights come up before asking a newcomer how they want to learn.
+  // Let people walk in before asking a newcomer how they want to learn.
   const welcome = useEffectEvent(() => {
     if (!profile.onboarded && !draft && !selectedId) {
       setTodayOpen(false);
@@ -155,9 +160,10 @@ function Gallery() {
     }
   });
   useEffect(() => {
-    const timer = window.setTimeout(() => welcome(), 1500);
+    if (outside) return;
+    const timer = window.setTimeout(() => welcome(), 3600);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [outside]);
 
   // ---- What hangs on the wall ----
 
@@ -218,6 +224,7 @@ function Gallery() {
   const onSheet = tab === "revise" || jobSheet;
   const scene = useMemo<RoomScene>(
     () => ({
+      room: tab,
       pieces: wall.map((h) => h.piece),
       sheet: onSheet ? { color: sheetColor } : null,
       light: !dark,
@@ -229,9 +236,21 @@ function Gallery() {
 
   // ---- Moving around ----
 
+  function stepInside() {
+    sessionStorage.setItem(VISITED, "1");
+    setOutside(false);
+    room?.stepInside();
+  }
+
   function enter(index: number) {
     setFocus(index);
     room?.enter(index);
+  }
+
+  /** Past the last piece, the archway leads into the next room. */
+  function walk(step: number) {
+    if (step > 0 && at >= wall.length - 1 && !onSheet) return openTab(ROOMS[tab].next);
+    room?.walk(step);
   }
 
   function closePanels() {
@@ -269,10 +288,15 @@ function Gallery() {
   }
 
   const onArrow = useEffectEvent((e: KeyboardEvent) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const arrow = e.key === "ArrowLeft" || e.key === "ArrowRight";
+    if (!arrow && !(outside && e.key === "Enter")) return;
     if (e.metaKey || e.ctrlKey || e.altKey || modalOpen || drawerOpen) return;
     if (e.target instanceof Element && e.target.closest("input, textarea")) return;
-    room?.walk(e.key === "ArrowRight" ? 1 : -1);
+    if (outside) {
+      e.preventDefault();
+      return stepInside();
+    }
+    walk(e.key === "ArrowRight" ? 1 : -1);
   });
   useEffect(() => {
     const listener = (e: KeyboardEvent) => onArrow(e);
@@ -854,7 +878,9 @@ function Gallery() {
           focus={at}
           onFocus={setFocus}
           onOpen={openPiece}
-          onBackdropTap={closeDrawer}
+          outside={outside}
+          onBackdropTap={outside ? stepInside : closeDrawer}
+          onNextRoom={() => openTab(ROOMS[tab].next)}
         />
         <div
           aria-hidden
@@ -888,7 +914,9 @@ function Gallery() {
           />
         )}
 
-        {!drawerOpen && (
+        {outside && <Foyer onEnter={stepInside} />}
+
+        {!outside && !drawerOpen && (
           <Caption
             key={tab}
             text={describe()}
@@ -898,15 +926,15 @@ function Gallery() {
               wall.length > 1
                 ? {
                     atStart: at === 0,
-                    atEnd: at === wall.length - 1,
-                    by: (step) => room?.walk(step),
+                    onward: at === wall.length - 1 ? ROOMS[ROOMS[tab].next].name : undefined,
+                    by: walk,
                   }
                 : undefined
             }
           />
         )}
 
-        <TopBar
+        {!outside && <TopBar
           tab={tab}
           onTab={openTab}
           reviewCount={reviewCount}
@@ -924,7 +952,7 @@ function Gallery() {
             setData((prev) => ({ ...prev, theme: dark ? "light" : "dark" }))
           }
           onAdd={() => openAdd()}
-        />
+        />}
 
         {todayOpen && (
           <TodayPanel

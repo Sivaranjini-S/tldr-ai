@@ -9,32 +9,39 @@ import {
 } from "react";
 import { Plus } from "lucide-react";
 import { RoomEngine, VISIBLE_RADIUS, type RoomScene } from "@/lib/gallery/engine";
+import { ROOMS } from "@/lib/gallery/rooms";
 import { paint } from "@/lib/gallery/paint";
 
-export type RoomHandle = Pick<RoomEngine, "go" | "walk" | "enter" | "aim">;
+export type RoomHandle = Pick<RoomEngine, "go" | "walk" | "enter" | "aim" | "stepInside">;
 
 interface GalleryRoomProps {
   ref: Ref<RoomHandle>;
   scene: RoomScene;
+  /** Start in the foyer and wait there. */
+  outside: boolean;
   focus: number;
   onFocus: (index: number) => void;
   onOpen: (index: number) => void;
   onBackdropTap: () => void;
+  /** Through the far archway. */
+  onNextRoom: () => void;
 }
 
 export function GalleryRoom({
   ref,
   scene,
+  outside,
   focus,
   onFocus,
   onOpen,
   onBackdropTap,
+  onNextRoom,
 }: GalleryRoomProps) {
   const stage = useRef<HTMLDivElement>(null);
   const eye = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const engine = useRef<RoomEngine | null>(null);
-  const firstFocus = useRef(focus);
+  const first = useRef({ focus, outside });
 
   useLayoutEffect(() => {
     if (!stage.current || !eye.current || !canvas.current) return;
@@ -42,7 +49,8 @@ export function GalleryRoom({
       stage.current,
       eye.current,
       canvas.current,
-      firstFocus.current
+      first.current.focus,
+      first.current.outside
     );
     engine.current = room;
     return () => room.destroy();
@@ -66,12 +74,14 @@ export function GalleryRoom({
       walk: (by) => engine.current?.walk(by),
       enter: (i) => engine.current?.enter(i),
       aim: (i) => engine.current?.aim(i),
+      stepInside: () => engine.current?.stepInside(),
     }),
     []
   );
 
   const start = Math.max(0, focus - VISIBLE_RADIUS);
   const nearby = scene.pieces.slice(start, focus + VISIBLE_RADIUS + 1);
+  const nextRoom = ROOMS[ROOMS[scene.room].next].name;
   const walkable = !scene.sheet && scene.pieces.length > 1;
 
   return (
@@ -83,6 +93,13 @@ export function GalleryRoom({
     >
       <canvas ref={canvas} aria-hidden className="absolute inset-0 h-full w-full" />
       <div ref={eye} className="absolute h-0 w-0 transform-3d">
+        <span
+          data-sign="door"
+          aria-hidden
+          className="absolute -top-8 left-[-300px] w-[600px] text-center text-[52px] leading-[64px] font-semibold tracking-[-0.035em]"
+        >
+          {outside ? "tldr.ai" : ROOMS[scene.room].name}
+        </span>
         {nearby.map((piece, k) => {
           const i = start + k;
           return (
@@ -147,6 +164,25 @@ export function GalleryRoom({
             </button>
           );
         })}
+        <button
+          type="button"
+          data-sign="exit"
+          aria-label={`Walk into ${nextRoom}`}
+          className="absolute top-[-200px] left-[-150px] h-[400px] w-[300px]"
+          onFocus={(e) => {
+            if (e.currentTarget.matches(":focus-visible")) {
+              engine.current?.go(scene.pieces.length - 1);
+            }
+          }}
+          onClick={(e) => {
+            if (e.detail > 0 && engine.current?.wasDragged()) return;
+            onNextRoom();
+          }}
+        >
+          <span className="absolute inset-x-[-100px] top-[-88px] text-[46px] leading-[56px] font-semibold tracking-[-0.03em]">
+            {nextRoom}
+          </span>
+        </button>
       </div>
     </div>
   );

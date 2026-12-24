@@ -36,7 +36,7 @@ interface CaptionProps {
   text: CaptionText;
   filter?: { label: string; groups: FilterGroup[] };
   counter?: string;
-  walk?: { atStart: boolean; atEnd: boolean; by: (step: number) => void };
+  walk?: { atStart: boolean; onward?: string; by: (step: number) => void };
 }
 
 const SIZES = {
@@ -51,7 +51,7 @@ export function Caption({ text, filter, counter, walk }: CaptionProps) {
   const size = long ? "text-[30px]" : SIZES[text.size ?? "large"];
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-end gap-x-5 gap-y-3 px-[clamp(16px,2.4vw,34px)] pb-[26px] max-[900px]:grid-cols-2">
+    <div className="late pointer-events-none absolute inset-x-0 bottom-0 grid grid-cols-[1fr_minmax(0,auto)_1fr] items-end gap-x-5 gap-y-3 px-[clamp(16px,2.4vw,34px)] pb-[26px] max-[900px]:grid-cols-2">
       <div className="pointer-events-auto justify-self-start">
         {filter && <Filter {...filter} />}
       </div>
@@ -122,7 +122,7 @@ export function Caption({ text, filter, counter, walk }: CaptionProps) {
               type="button"
               onClick={() => walk.by(-1)}
               disabled={walk.atStart}
-              aria-label="Walk left"
+              aria-label="Walk back"
               className="round tone-panel"
             >
               <ChevronLeft size={20} strokeWidth={1.9} />
@@ -130,8 +130,7 @@ export function Caption({ text, filter, counter, walk }: CaptionProps) {
             <button
               type="button"
               onClick={() => walk.by(1)}
-              disabled={walk.atEnd}
-              aria-label="Walk right"
+              aria-label={walk.onward ? `Walk into ${walk.onward}` : "Walk on"}
               className="round tone-panel"
             >
               <ChevronRight size={20} strokeWidth={1.9} />

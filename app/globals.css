@@ -15,7 +15,7 @@
   --btn-ink: #ffffff;
   --gold: #9c4f00;
   --gold-ink: #ffffff;
-  --floor: rgba(214, 214, 213, 0.7);
+  --floor: rgba(236, 231, 224, 0.94);
   --paper: #f3f1ec;
   --paper-ink: #17181c;
   --paper-mute: #55565c;
@@ -32,7 +32,7 @@
   --btn-ink: #111317;
   --gold: #f4b860;
   --gold-ink: #1a1206;
-  --floor: rgba(8, 9, 13, 0.62);
+  --floor: rgba(9, 9, 11, 0.7);
 }
 
 html {
@@ -207,7 +207,6 @@ body {
     width: 100%;
     height: var(--piece-h);
     flex: none;
-    box-shadow: 0 0.5em 1.6em rgba(0, 0, 0, 0.4);
   }
 
   /* Short windows: keep the label under a painting clear of the caption */
@@ -235,6 +234,11 @@ body {
 
   .rise {
     animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Words wait until the viewer has walked in */
+  .late {
+    animation: rise 0.7s 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
   }
 
   .slide {
