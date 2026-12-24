@@ -5,6 +5,7 @@ Next.js app does not import anything from this folder.
 
 - `Main.dc.html`: the whole working prototype (Library, Daily Drop, Revise, JD Check,
   Archive, onboarding, Add link, Focus Reader, streak and goals; dark and light).
+  The museum itself is a compiled copy of `lib/gallery/engine.ts`, `shader.ts` and `rooms.ts`.
 - The other `.dc.html` files each show one screen by loading `Main` with a `scene` and `mode`.
 - `canvas.json`: the position, size and title of each screen on the canvas.
 
